@@ -25,7 +25,7 @@ from psycopg import errors as db_hatalari
 
 from app.data.db import baglanti
 from app.data.models import DOSYA_TURLERI
-from app.data.repositories import belge_repo, kullanici_repo
+from app.data.repositories import belge_repo, duzeltme_repo, kullanici_repo
 from app.services.preprocessing import goruntu
 
 EN_BUYUK_BOYUT = 10 * 1024 * 1024  # 10 MB (config.py MAX_CONTENT_LENGTH ile aynı)
@@ -211,9 +211,13 @@ def sil(kullanici_id, belge_id, yukleme_klasoru):
     """
     Belgeyi siler: önce sahiplik kontrolü, sonra veritabanı, sonra diskteki dosyalar.
     Not (iş kuralı): Harcanan kredi iade edilmez; işlem zaten yapılmıştır.
+    Hafta 11: Sonucu onaylanmış belge silinemez (409).
     """
     belge = getir(kullanici_id, belge_id)
     with baglanti() as conn:
+        # Hafta 11 iş kuralı: onaylanmış (muhasebeye gidecek) kayıt silinemez
+        if duzeltme_repo.son_durum(conn, belge_id) == "onaylandi":
+            raise BelgeHatasi("Onaylanmış belge silinemez. Önce onayı kaldırın.", 409)
         belge_repo.sil(conn, belge_id)
     for kolon in ("dosya_yolu", "islenmis_yol", "kucuk_yol"):
         if belge[kolon]:

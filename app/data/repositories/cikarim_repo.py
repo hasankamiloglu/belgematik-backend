@@ -90,15 +90,19 @@ def bekleyenleri_listele(conn, limit=20):
 
 def deger_duzelt(conn, cikarim_id, alan_adi, yeni_deger):
     """
-    Kullanıcının düzeltme ekranında bir değeri değiştirmesi.
-    Değer güncellenir, 'duzeltildi_mi' işaretlenir ve çıkarım kaydının
-    durumu 'duzeltildi' yapılır. İki UPDATE tek transaction içindedir.
+    Hafta 4 örneği: bir değeri değiştirir, 'duzeltildi_mi' işaretler ve kaydın durumunu
+    'duzeltildi' yapar. İki UPDATE tek transaction içindedir.
+
+    DİKKAT (Hafta 11): Bu fonksiyon DOĞRULAMA YAPMAZ; sadece veritabanı örneğidir.
+    Eskiden değeri körü körüne "geçerli" işaretliyordu (gecerli_mi = true); bu kaldırıldı.
+    Uygulamadaki gerçek düzeltme app/services/duzeltme_servisi.py üzerinden yapılır:
+    biçim + alan kuralları + iş kuralları + geçmiş kaydı.
     """
     with conn.transaction():
         satir = conn.execute(
             """
             UPDATE cikarim_degerleri cd
-            SET deger = %s, duzeltildi_mi = true, gecerli_mi = true
+            SET deger = %s, duzeltildi_mi = true, kontrol_edildi = true
             FROM sema_alanlari sa
             WHERE sa.id = cd.alan_id
               AND cd.cikarim_id = %s
@@ -176,7 +180,8 @@ def son_cikarim(conn, belge_id, kullanici_id):
         """
         SELECT ck.id, ck.belge_id, ck.sema_id, s.ad AS sema_adi, ck.ocr_motoru, ck.ham_metin,
                ck.guven_skoru, ck.durum, ck.kural_sonuclari, ck.olusturma_tarihi, ck.ocr_notu,
-               ck.cikarim_yontemi, ck.ai_model, ck.istem_surumu, ck.ai_ham_cikti, ck.ai_notu
+               ck.cikarim_yontemi, ck.ai_model, ck.istem_surumu, ck.ai_ham_cikti, ck.ai_notu,
+               ck.onay_tarihi
         FROM cikarim_kayitlari ck
         JOIN belgeler b ON b.id = ck.belge_id
         JOIN semalar  s ON s.id = ck.sema_id
@@ -192,8 +197,9 @@ def alan_degerleri(conn, cikarim_id):
     """Bir çıkarımın tüm alanları: şema bilgisi + bulunan değer + doğrulama sonucu."""
     return conn.execute(
         """
-        SELECT sa.alan_adi, sa.veri_tipi, sa.zorunlu_mu, cd.deger, cd.guven_skoru,
-               cd.gecerli_mi, cd.hata_mesaji, cd.duzeltildi_mi, cd.dusuk_guven, cd.kaynak_notu
+        SELECT cd.alan_id, sa.alan_adi, sa.veri_tipi, sa.zorunlu_mu, cd.deger, cd.guven_skoru,
+               cd.gecerli_mi, cd.hata_mesaji, cd.duzeltildi_mi, cd.dusuk_guven, cd.kaynak_notu,
+               cd.kontrol_edildi, cd.duzeltme_tarihi
         FROM cikarim_degerleri cd
         JOIN sema_alanlari sa ON sa.id = cd.alan_id
         WHERE cd.cikarim_id = %s

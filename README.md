@@ -10,7 +10,7 @@ Belgematik belgenin fotoğrafını alır, OCR ve yapay zekâ ile alanları (firm
 > - **belgematik-backend** (bu depo): Python + Flask API, iş kuralları, veritabanı
 > - **[belgematik-frontend](https://github.com/hasankamiloglu/belgematik-frontend)**: React arayüzü
 >
-> Durum: **v0.9.0 – Yapay zekâ ile veri çıkarımı (Hafta 10)** 🏷️ Git etiketi `v0.9.0` · Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
+> Durum: **v0.10.0 – Düzeltme arayüzü ve onay (Hafta 11)** 🏷️ Git etiketi `v0.10.0` · Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 > Her `git push`ta 99 otomatik test GitHub Actions'ta çalışır (**Actions** sekmesi).
 
 ## API uçları
@@ -59,6 +59,7 @@ Belgematik belgenin fotoğrafını alır, OCR ve yapay zekâ ile alanları (firm
 | Ara sürüm v0.7.0 | Uçtan uca entegrasyon testi, hata düzeltmeleri, GitHub Actions | ✅ Hafta 8 |
 | Harici API | OCR.space, hata yönetimi, hız sınırı, yedek motor, çağrı günlüğü | ✅ Hafta 9 |
 | Yapay zekâ | Gemini ile JSON çıkarım, istem tasarımı, çıktı doğrulama, düşük güven işareti | ✅ Hafta 10 |
+| Düzeltme arayüzü | Alan düzeltme (doğrulamalı), onay akışı, kilit, düzeltme geçmişi | ✅ Hafta 11 |
 | Düzeltme | Hatalı alanları düzeltme API'si | ⏳ |
 | Dışa aktarma | Excel, CSV, JSON | ⏳ |
 

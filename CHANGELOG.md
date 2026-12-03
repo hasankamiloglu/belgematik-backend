@@ -13,6 +13,18 @@ Her sürüm GitHub'da bir **etiketle (tag)** işaretlenir: `git tag -a v0.7.0`.
 
 ---
 
+## [0.10.0] – Hafta 11 · Düzeltme arayüzü ve onay 🏷️ `v0.10.0`
+### Eklendi
+- **Düzeltme:** `PATCH /api/belgeler/<id>/cikarim/alanlar/<alan_id>`. Değer biçimlendirilir (`15,00 TL` → `15.00`), alan kurallarıyla doğrulanır (geçersizse 400, kaydedilmez), geçmişe yazılır, sonra bütün alanlar ve iş kuralları yeniden doğrulanır
+- **Onay:** `POST .../cikarim/onayla` (engel varsa 409 + liste), `POST .../cikarim/onayi-kaldir`
+- **Düzeltme geçmişi:** `GET .../cikarim/gecmis`; `duzeltme_gecmisi` tablosu (eski/yeni değer, kim, ne zaman)
+- Migration 008: `onaylandi` durumu, `onaylayan_id`, `onay_tarihi`, `kontrol_edildi`, `duzeltme_tarihi`, tutarlılık kısıtları
+- `duzeltme_servisi.py`, `duzeltme_repo.py` (`FOR UPDATE` kilidi), `validation/onay_kurallari.py`, `docs/duzeltme.md`, 15 yeni test
+### Değişti
+- Onaylı belge yeniden işlenemez ve silinemez (409)
+- Değer biçimlendirme ortak modüle taşındı: `validation/bicim.py` (yapay zekâ çıktısı ve kullanıcı girdisi aynı kodla)
+- Hafta 4'teki `deger_duzelt` örneği artık değeri körü körüne "geçerli" işaretlemiyor
+
 ## [0.9.0] – Hafta 10 · Yapay zekâ ile yapılandırılmış veri çıkarımı 🏷️ `v0.9.0`
 ### Eklendi
 - **Yapay zekâ yöntemi** (`app/services/ai/`): belge görseli + istem Google Gemini'ye gönderiliyor, alanlar JSON alınıyor

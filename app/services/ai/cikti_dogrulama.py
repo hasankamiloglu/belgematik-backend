@@ -33,6 +33,7 @@ from app.services.extraction.metin_araclari import (
     tarih_bul,
     tarih_coz,
 )
+from app.services.validation.bicim import degeri_bicimle
 
 DUSUK_GUVEN_ESIGI = 0.40   # bunun altındaki alanlar "kontrol edin" diye işaretlenir
 KANITSIZ_CARPAN = 0.5      # değer OCR metninde yoksa güven bununla çarpılır
@@ -59,38 +60,8 @@ def json_coz(metin):
 
 
 # ============================================================ 4) BİÇİM
-def _bicimle(alan, deger):
-    """Değeri veri tipine göre sistem biçimine çevirir. Çevrilemezse (None, neden)."""
-    if deger is None:
-        return None, None
-    metin = str(deger).strip()
-    if metin == "" or metin.lower() in ("null", "none", "yok", "-"):
-        return None, None
-
-    tip, ad = alan["veri_tipi"], alan["alan_adi"]
-    if tip == "para":
-        tutar = para_coz(metin.replace(" ", ""))
-        if tutar is None:
-            # Model "1234.50" yazdıysa para_coz zaten çözer; "1234.5" gibi tek haneli kuruş:
-            tek = re.fullmatch(r"(\d+)\.(\d)", metin)
-            tutar = para_coz(f"{tek.group(1)},{tek.group(2)}0") if tek else None
-        return (f"{tutar:.2f}", None) if tutar is not None else (None, "Para biçimi anlaşılamadı.")
-    if tip == "tarih":
-        tarih = tarih_coz(metin)
-        return (tarih.isoformat(), None) if tarih else (None, "Tarih biçimi anlaşılamadı.")
-    if tip == "sayi":
-        if ad == "kdv_orani":
-            metin = re.sub(r"[.,]0+$", "", metin.replace(" ", ""))  # "20.0" -> "20"
-            oranlar = kdv_oranlari_bul(metin if "%" in metin else f"%{metin}")
-            return (str(oranlar[0]), None) if oranlar else (None, "KDV oranı anlaşılamadı.")
-        rakam = re.fullmatch(r"-?\d+(?:[.,]\d+)?", metin)
-        return (metin.replace(",", "."), None) if rakam else (None, "Sayı biçimi anlaşılamadı.")
-    # metin
-    if ad in ("vergi_no", "tckn", "fis_no", "fatura_no") or ad.endswith("_no"):
-        rakamlar = re.sub(r"\D", "", metin)
-        if rakamlar and len(rakamlar) >= len(re.sub(r"\s", "", metin)) * 0.6:
-            return rakamlar, None  # "VKN: 123 456 7808" -> "1234567808"
-    return metin[:255], None
+# Hafta 11: biçimlendirme düzeltme ekranında da kullanıldığı için ortak modüle taşındı.
+_bicimle = degeri_bicimle
 
 
 # ============================================================ 5) KANIT

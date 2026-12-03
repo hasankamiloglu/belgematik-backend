@@ -8,13 +8,20 @@ cikarim.py - Şema ve belge işleme API uçları (Hafta 7).
                                            Hafta 10: + "yontem": "kural" | "yapay_zeka"
     GET    /api/belgeler/<id>/cikarim   -> son işleme sonucu
 
+    Hafta 11 - Düzeltme arayüzü:
+    PATCH  /api/belgeler/<id>/cikarim/alanlar/<alan_id>  -> alanı düzelt, gövde: {"deger": "247,50"}
+                                                           (değer aynıysa "kontrol edildi" işaretlenir)
+    POST   /api/belgeler/<id>/cikarim/onayla             -> sonucu onayla (kilitlenir)
+    POST   /api/belgeler/<id>/cikarim/onayi-kaldir       -> onayı geri al
+    GET    /api/belgeler/<id>/cikarim/gecmis             -> düzeltme geçmişi
+
 Hepsi giriş gerektirir. Kullanıcı id'si token'dan alınır (sahiplik).
 """
 
 from flask import Blueprint, current_app, g, jsonify, request
 
 from app.api.yetki import giris_gerekli
-from app.services import cikarim_servisi
+from app.services import cikarim_servisi, duzeltme_servisi
 from app.services.belge_servisi import BelgeHatasi
 from app.services.cikarim_servisi import CikarimHatasi
 
@@ -80,3 +87,31 @@ def isle(belge_id):
 @giris_gerekli
 def cikarim_sonucu(belge_id):
     return jsonify(cikarim_servisi.sonuc(g.kullanici["id"], belge_id))
+
+
+# ------------------------------------------------------- düzeltme (Hafta 11)
+@cikarim_bp.route("/belgeler/<int:belge_id>/cikarim/alanlar/<int:alan_id>", methods=["PATCH"])
+@giris_gerekli
+def alan_duzelt(belge_id, alan_id):
+    veri = request.get_json(silent=True) or {}
+    if "deger" not in veri:
+        return jsonify({"hata": "deger gerekli."}), 400
+    return jsonify(duzeltme_servisi.duzelt(g.kullanici["id"], belge_id, alan_id, veri["deger"]))
+
+
+@cikarim_bp.route("/belgeler/<int:belge_id>/cikarim/onayla", methods=["POST"])
+@giris_gerekli
+def onayla(belge_id):
+    return jsonify(duzeltme_servisi.onayla(g.kullanici["id"], belge_id))
+
+
+@cikarim_bp.route("/belgeler/<int:belge_id>/cikarim/onayi-kaldir", methods=["POST"])
+@giris_gerekli
+def onayi_kaldir(belge_id):
+    return jsonify(duzeltme_servisi.onayi_kaldir(g.kullanici["id"], belge_id))
+
+
+@cikarim_bp.route("/belgeler/<int:belge_id>/cikarim/gecmis", methods=["GET"])
+@giris_gerekli
+def gecmis(belge_id):
+    return jsonify({"gecmis": duzeltme_servisi.gecmis(g.kullanici["id"], belge_id)})

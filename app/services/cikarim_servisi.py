@@ -26,7 +26,7 @@ import re
 from psycopg import errors as db_hatalari
 
 from app.data.db import baglanti
-from app.data.repositories import cikarim_repo, sema_repo
+from app.data.repositories import cikarim_repo, duzeltme_repo, sema_repo
 from app.services import belge_servisi
 from app.services.ai import gemini, yapay_zeka_cikarici
 from app.services.ai.cikti_dogrulama import DUSUK_GUVEN_ESIGI
@@ -35,6 +35,7 @@ from app.services.ai.istem import ISTEM_SURUMU
 from app.services.extraction.eslestirici import alanlari_esle
 from app.services.ocr import motor_secici, tesseract
 from app.services.validation.dogrulayici import dogrula
+from app.services.validation.onay_kurallari import onay_engelleri
 
 VERI_TIPLERI = ("metin", "tarih", "para", "sayi")
 AD_KALIBI = re.compile(r"^[a-z][a-z0-9_]{1,49}$")  # küçük harf, rakam, alt çizgi: toplam_tutar
@@ -160,6 +161,10 @@ def belge_isle(kullanici_id, belge_id, sema_id, yukleme_klasoru, yontem="kural")
 
     # 1) Sahiplik + belge uygun mu? (Hafta 6 modülü)
     belge = belge_servisi.getir(kullanici_id, belge_id)  # başkasınınsa 404
+    with baglanti() as conn:
+        # Hafta 11 iş kuralı: onaylanmış kayıt yeniden işlenip ezilemez
+        if duzeltme_repo.son_durum(conn, belge_id) == "onaylandi":
+            raise CikarimHatasi("Bu belgenin sonucu onaylanmış; yeniden işlemek için önce onayı kaldırın.", 409)
     if not belge["on_islenmis"]:
         raise CikarimHatasi(
             "Bu belge için ön işlenmiş görsel yok. PDF'lerin okunması sonraki sürümde eklenecek.", 400
@@ -248,6 +253,13 @@ def sonuc(kullanici_id, belge_id):
             raise CikarimHatasi("Bu belge henüz işlenmedi.", 404)
         alanlar = cikarim_repo.alan_degerleri(conn, kayit["id"])
 
+    alanlar = [{**a, "deger": None if a["deger"] is None else str(a["deger"]),
+                "guven_skoru": _sayi(a["guven_skoru"]),
+                "duzeltme_tarihi": _iso(a["duzeltme_tarihi"])} for a in alanlar]
+    kurallar = _json_liste(kayit["kural_sonuclari"])
+    # Hafta 11: onaylanabilir mi? (aynı kural duzeltme_servisi.onayla'da da uygulanır)
+    engeller = [] if kayit["durum"] == "onaylandi" else onay_engelleri(alanlar, kurallar)
+
     return {
         "cikarim_id": kayit["id"],
         "belge_id": kayit["belge_id"],
@@ -264,8 +276,11 @@ def sonuc(kullanici_id, belge_id):
         "durum": kayit["durum"],
         "tarih": _iso(kayit["olusturma_tarihi"]),
         # deger her zaman METİN döner (ör. vergi no "0123..." sayıya çevrilirse baştaki 0 kaybolur)
-        "alanlar": [{**a, "deger": None if a["deger"] is None else str(a["deger"]),
-                     "guven_skoru": _sayi(a["guven_skoru"])} for a in alanlar],
-        "kural_sonuclari": _json_liste(kayit["kural_sonuclari"]),
+        "alanlar": alanlar,
+        "kural_sonuclari": kurallar,
+        # Hafta 11: onay bilgileri
+        "onay_tarihi": _iso(kayit["onay_tarihi"]),
+        "onaylanabilir": kayit["durum"] != "onaylandi" and not engeller,
+        "onay_engelleri": engeller,
         "ham_metin": kayit["ham_metin"],
     }
