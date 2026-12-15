@@ -13,6 +13,16 @@ Her sürüm GitHub'da bir **etiketle (tag)** işaretlenir: `git tag -a v0.7.0`.
 
 ---
 
+## [0.11.0] – Hafta 12 · Çıkarım kalitesi raporu 🏷️ `v0.11.0`
+### Eklendi
+- **Rapor:** `GET /api/rapor/kalite` — alan/belge doğruluğu, onay oranı, alan bazında doğruluk ve bulunamama, güven kalibrasyonu, yöntem karşılaştırması, günlük işlenen/onaylanan; her oranda örnek sayısı (n) ve "az veri" işareti
+- **Dışa aktarma:** `GET /api/rapor/kalite.csv` (`;` ayırıcı, `,` ondalık, BOM → Türkçe Excel)
+- **Bildirimler:** düşük doğruluklu alan, 7 günden eski bekleyen kayıt, iyimser güven skoru, onaylı kayıt yok
+- Süzgeçler: tarih aralığı (varsayılan son 30 gün, en fazla 1 yıl), şema, `kapsam=tum` (sadece yönetici)
+- Migration 009: `cikarim_degerleri.ilk_guven` (düzeltmeyle değişmeyen ilk güven)
+- `python manage.py ornek-rapor`: gerçek akıştan geçen sentetik fişler (düzeltme + onay dahil)
+- `rapor_repo.py`, `rapor_servisi.py`, `api/rapor.py`, `docs/rapor.md`, 17 yeni test
+
 ## [0.10.0] – Hafta 11 · Düzeltme arayüzü ve onay 🏷️ `v0.10.0`
 ### Eklendi
 - **Düzeltme:** `PATCH /api/belgeler/<id>/cikarim/alanlar/<alan_id>`. Değer biçimlendirilir (`15,00 TL` → `15.00`), alan kurallarıyla doğrulanır (geçersizse 400, kaydedilmez), geçmişe yazılır, sonra bütün alanlar ve iş kuralları yeniden doğrulanır

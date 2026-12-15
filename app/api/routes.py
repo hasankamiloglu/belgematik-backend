@@ -20,7 +20,7 @@ from flask import Blueprint, jsonify
 api_bp = Blueprint("api", __name__)
 
 # Uygulamanın sürüm numarası. Sağlık kontrolünde döndürülür.
-SURUM = "0.10.0"  # Hafta 11: düzeltme arayüzü ve onay. Git etiketi: v0.10.0
+SURUM = "0.11.0"  # Hafta 12: çıkarım kalitesi raporu. Git etiketi: v0.11.0
 
 # Ana modüller listesi: frontend bunu ana sayfada yol haritası olarak gösterir.
 # durum -> "hazir" (tamamlandı) veya "planli" (ileriki haftalarda)
@@ -34,7 +34,7 @@ MODULLER = [
     {"ad": "Harici OCR API entegrasyonu (OCR.space)", "hafta": 9, "durum": "hazir"},
     {"ad": "Yapay zekâ ile yapılandırılmış veri çıkarımı (Gemini)", "hafta": 10, "durum": "hazir"},
     {"ad": "Düzeltme arayüzü ve onay akışı", "hafta": 11, "durum": "hazir"},
-    {"ad": "Dışa aktarma (Excel/CSV/JSON)", "hafta": 12, "durum": "planli"},
+    {"ad": "Çıkarım kalitesi raporu ve CSV dışa aktarma", "hafta": 12, "durum": "hazir"},
 ]
 
 
@@ -49,6 +49,7 @@ def bilgi():
                      "/api/yonetici/api-cagrilari",
                      "/api/belgeler/<id>/cikarim/alanlar/<alan_id>", "/api/belgeler/<id>/cikarim/onayla",
                      "/api/belgeler/<id>/cikarim/onayi-kaldir", "/api/belgeler/<id>/cikarim/gecmis",
+                     "/api/rapor/kalite", "/api/rapor/kalite.csv",
                      "/api/belgeler", "/api/semalar"],
     })
 

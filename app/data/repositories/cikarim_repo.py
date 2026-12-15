@@ -160,12 +160,13 @@ def sonuc_kaydet(conn, belge_id, kullanici_id, sema_id, ocr, durum, kural_sonucl
         for d in degerler:
             conn.execute(
                 """
-                INSERT INTO cikarim_degerleri (cikarim_id, alan_id, deger, guven_skoru,
+                INSERT INTO cikarim_degerleri (cikarim_id, alan_id, deger, guven_skoru, ilk_guven,
                                                gecerli_mi, hata_mesaji, dusuk_guven, kaynak_notu)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (kayit["id"], d["alan_id"], d["deger"], d["guven"], d["gecerli_mi"], d["hata_mesaji"],
-                 d.get("dusuk_guven", False), d.get("kaynak_notu")),
+                # ilk_guven (Hafta 12): düzeltmeyle değişmeyen, çıkarım anındaki güven -> rapor için
+                (kayit["id"], d["alan_id"], d["deger"], d["guven"], d["guven"], d["gecerli_mi"],
+                 d["hata_mesaji"], d.get("dusuk_guven", False), d.get("kaynak_notu")),
             )
         conn.execute("UPDATE belgeler SET durum = 'islendi' WHERE id = %s", (belge_id,))
     return kayit

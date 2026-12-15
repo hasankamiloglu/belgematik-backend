@@ -76,6 +76,11 @@ def create_app(config_name=None):
 
     app.register_blueprint(cikarim_bp, url_prefix="/api")
 
+    # Hafta 12: çıkarım kalitesi raporu + CSV dışa aktarma (app/api/rapor.py)
+    from app.api.rapor import rapor_bp
+
+    app.register_blueprint(rapor_bp, url_prefix="/api/rapor")
+
     # 10 MB'tan büyük dosya gelirse Flask isteği daha okumadan 413 hatası verir
     # (config.py -> MAX_CONTENT_LENGTH). Bu hatayı da JSON olarak döndürüyoruz.
     @app.errorhandler(413)

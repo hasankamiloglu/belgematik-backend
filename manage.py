@@ -10,6 +10,7 @@ Kullanım (sanal ortam aktifken, backend klasöründe):
     python manage.py ocr-kontrol    -> Tesseract OCR kurulu mu, hangi diller var? (Hafta 7)
     python manage.py ocr-api-kontrol -> Harici OCR API (OCR.space) anahtarı çalışıyor mu? (Hafta 9)
     python manage.py ai-kontrol      -> Yapay zekâ (Gemini) örnek fişten alan çıkarabiliyor mu? (Hafta 10)
+    python manage.py ornek-rapor     -> Rapor için SENTETİK fişler üretir, işler, düzeltir, onaylar (Hafta 12)
 
 Yönetici yetkisi web sitesinden VERİLEMEZ; sadece sunucuya erişimi olan kişi
 bu komutla verebilir. Böylece kimse kendini yönetici yapamaz.
@@ -282,6 +283,131 @@ def komut_ai_kontrol():
         print(f"  {isaret} {ad:<14} {str(b['deger']):<30} güven {b['guven']:.2f}  {b['not'] or ''}")
 
 
+def _vkn_uret(rastgele):
+    """Geçerli (kontrol hanesi tutan) uydurma bir VKN üretir. Algoritma: kimlik_no.py"""
+    ilk9 = [rastgele.randint(0, 9) for _ in range(9)]
+    toplam = 0
+    for i, rakam in enumerate(ilk9):
+        a = (rakam + 9 - i) % 10
+        b = (a * 2 ** (9 - i)) % 9
+        if a != 0 and b == 0:
+            b = 9
+        toplam += b
+    return "".join(map(str, ilk9)) + str((10 - toplam % 10) % 10)
+
+
+def komut_ornek_rapor(adet="14"):
+    """
+    Hafta 12: Rapor ekranını örnek veriyle göstermek için SENTETİK fişler üretir.
+
+    Her fiş gerçek akıştan geçer: görsel çizilir -> yüklenir (1 kredi) -> Tesseract ile
+    okunur -> kural tabanlı eşleme -> doğrulama. Sonra "kullanıcı" gibi davranılır:
+    gerçek değerden farklı okunan alanlar DÜZELTİLİR (geçmişe yazılır) ve fişlerin
+    çoğu onaylanır, birkaçı onay bekler. Son olarak tarihler son 3 haftaya dağıtılır.
+
+    Bazı fişler bilerek zor düzende çizilir (tarih "12 EKIM 2026", firma adının üstünde
+    "HOSGELDINIZ" satırı, "ODENECEK" etiketi) -> sistem bunları yanlış/eksik okur ve rapor
+    gerçekçi bir düzeltme dağılımı gösterir. Kişisel veri YOK (KVKK): her şey uydurma.
+    Kullanıcı: muhasebeci@ornek.test   Çalışma süresi: fiş başına ~1-2 sn.
+    """
+    import os
+    import random
+    import tempfile
+    from datetime import date, timedelta
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    os.environ["OCR_MOTORU"] = "tesseract"  # harici API kotasını harcamasın
+    from app import create_app
+    from app.services import belge_servisi, cikarim_servisi, duzeltme_servisi
+    from app.services.belge_servisi import BelgeHatasi
+    from app.services.cikarim_servisi import CikarimHatasi
+    from app.services.validation.bicim import degeri_bicimle
+
+    uygulama = create_app("development")
+    klasor = uygulama.config["UPLOAD_FOLDER"]
+    with baglanti() as conn:
+        kullanici = conn.execute("SELECT id FROM kullanicilar WHERE email = 'muhasebeci@ornek.test'").fetchone()
+        sema = conn.execute("SELECT id FROM semalar WHERE ad = 'fis' AND sistem_semasi_mi").fetchone()
+    if not kullanici or not sema:
+        print("  ✘ Önce: python manage.py seed")
+        return
+    kid, sema_id = kullanici["id"], sema["id"]
+
+    rastgele = random.Random()
+    firmalar = ["ORNEK MARKET GIDA LTD. STI.", "DENEME KIRTASIYE TIC. LTD.", "SAHTE AKARYAKIT A.S.",
+                "OKUL KAFE GIDA SAN.", "BINGOL ORNEK ECZA DEPOSU", "MAVI TEKNIK SERVIS LTD."]
+    urunler = ["DEFTER", "KALEM", "SU", "EKMEK", "DETERJAN", "BENZIN", "KAHVE", "PIL", "KABLO"]
+    aylar = ["OCAK", "SUBAT", "MART", "NISAN", "MAYIS", "HAZIRAN", "TEMMUZ", "AGUSTOS",
+             "EYLUL", "EKIM", "KASIM", "ARALIK"]
+    try:
+        yazi = ImageFont.truetype("consola.ttf", 28)
+    except OSError:
+        yazi = ImageFont.load_default(size=28)
+
+    sayac = {"islenen": 0, "duzeltme": 0, "onay": 0}
+    for i in range(int(adet)):
+        zor = rastgele.random() < 0.35  # fişlerin ~1/3'ü zor düzende
+        gun = date.today() - timedelta(days=rastgele.randint(0, 20))
+        kalemler = [(rastgele.choice(urunler), rastgele.randint(10, 300)) for _ in range(rastgele.randint(1, 3))]
+        toplam = sum(f for _, f in kalemler)
+        kdv = round(toplam * 20 / 120, 2)
+        gercek = {"firma_adi": rastgele.choice(firmalar), "vergi_no": _vkn_uret(rastgele),
+                  "tarih": gun.isoformat(), "fis_no": f"{rastgele.randint(1, 9999):04d}",
+                  "kdv_orani": "20", "kdv_tutari": f"{kdv:.2f}", "toplam_tutar": f"{toplam:.2f}"}
+        tl = lambda x: f"{x:.2f}".replace(".", ",")  # noqa: E731
+        satirlar = (["*** HOSGELDINIZ ***"] if zor and rastgele.random() < 0.5 else [])
+        satirlar += [gercek["firma_adi"], f"V.D. BINGOL  VKN {gercek['vergi_no']}",
+                     (f"TARIH: {gun.day} {aylar[gun.month - 1]} {gun.year}" if zor and rastgele.random() < 0.5
+                      else f"TARIH: {gun.strftime('%d.%m.%Y')}  SAAT: 1{rastgele.randint(0, 9)}:{rastgele.randint(10, 59)}"),
+                     f"FIS NO: {gercek['fis_no']}"]
+        satirlar += [f"{ad:<10} %20  *{tl(f)}" for ad, f in kalemler]
+        satirlar += [f"TOPKDV          *{tl(kdv)}",
+                     (f"ODENECEK        *{tl(toplam)}" if zor else f"TOPLAM          *{tl(toplam)}")]
+
+        gorsel = Image.new("L", (760, 60 + 50 * len(satirlar)), 255)
+        cizim = ImageDraw.Draw(gorsel)
+        for j, satir in enumerate(satirlar):
+            cizim.text((30, 30 + j * 50), satir, fill=0, font=yazi)
+        with tempfile.TemporaryDirectory() as gecici:
+            yol = os.path.join(gecici, "fis.jpg")
+            gorsel.save(yol, quality=92)
+            veri = open(yol, "rb").read()
+
+        try:
+            belge = belge_servisi.yukle(kid, f"ornek_fis_{i + 1:02d}.jpg", veri, klasor)["belge"]
+            sonuc = cikarim_servisi.belge_isle(kid, belge["id"], sema_id, klasor)
+        except (BelgeHatasi, CikarimHatasi) as h:
+            print(f"  ✘ fiş {i + 1}: {h.mesaj}")
+            continue
+        sayac["islenen"] += 1
+
+        # "Kullanıcı" gibi düzelt: sistemin okuduğu değer gerçek değerden farklıysa
+        for alan in sonuc["alanlar"]:
+            beklenen, _ = degeri_bicimle(alan, gercek[alan["alan_adi"]])
+            if alan["deger"] != beklenen:
+                sonuc = duzeltme_servisi.duzelt(kid, belge["id"], alan["alan_id"], gercek[alan["alan_adi"]])
+                sayac["duzeltme"] += 1
+        if sonuc["onaylanabilir"] and rastgele.random() < 0.8:  # ~%80'i onaylanır
+            sonuc = duzeltme_servisi.onayla(kid, belge["id"])
+            sayac["onay"] += 1
+
+        # Tarihi geçmişe dağıt (rapordaki günlük grafik için)
+        with baglanti() as conn:
+            conn.execute("""UPDATE cikarim_kayitlari
+                            SET olusturma_tarihi = %s::date + time '10:00',
+                                onay_tarihi = CASE WHEN onay_tarihi IS NULL THEN NULL
+                                                   ELSE %s::date + time '11:00' END
+                            WHERE belge_id = %s""", (gun, gun, belge["id"]))
+            conn.execute("UPDATE belgeler SET yuklenme_tarihi = %s::date + time '09:30' WHERE id = %s",
+                         (gun, belge["id"]))
+        print(f"  ✔ fiş {i + 1:02d} {'(zor) ' if zor else '      '}"
+              f"{gercek['firma_adi'][:26]:<26} {gun}  -> {sonuc['durum']}")
+
+    print(f"\n  {sayac['islenen']} fiş işlendi, {sayac['duzeltme']} alan düzeltildi, {sayac['onay']} fiş onaylandı.")
+    print("  Raporu görmek için: muhasebeci@ornek.test ile girip 'Rapor' sayfasını açın.")
+
+
 KOMUTLAR = {
     "migrate": komut_migrate,
     "seed": komut_seed,
@@ -291,6 +417,7 @@ KOMUTLAR = {
     "ocr-kontrol": komut_ocr_kontrol,
     "ocr-api-kontrol": komut_ocr_api_kontrol,
     "ai-kontrol": komut_ai_kontrol,
+    "ornek-rapor": komut_ornek_rapor,  # isteğe bağlı fiş sayısı: python manage.py ornek-rapor 20
 }
 
 if __name__ == "__main__":
