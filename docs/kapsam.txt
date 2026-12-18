@@ -1,0 +1,81 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.1.1, pluggy-1.6.0
+rootdir: C:\Users\Hasan\Desktop\projeler\belgematik
+plugins: cov-7.1.0
+collected 232 items
+
+tests\test_api_entegrasyonu.py ....                                      [  1%]
+tests\test_app.py ....                                                   [  3%]
+tests\test_belgeler.py ..........                                        [  7%]
+tests\test_cikarim.py ..........                                         [ 12%]
+tests\test_duzeltme.py ...............                                   [ 18%]
+tests\test_eslesme_dogrulama.py ..........................               [ 29%]
+tests\test_harici_api.py ........................                        [ 40%]
+tests\test_kimlik.py ..............                                      [ 46%]
+tests\test_on_isleme.py ..........                                       [ 50%]
+tests\test_parola_token.py ............                                  [ 55%]
+tests\test_rapor.py .................                                    [ 62%]
+tests\test_sinir_durumlari.py .......................................... [ 81%]
+                                                                         [ 81%]
+tests\test_uctan_uca.py ..                                               [ 81%]
+tests\test_veritabani.py ...........                                     [ 86%]
+tests\test_yapay_zeka.py ...............................                 [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.3-final-0 _______________
+
+Name                                        Stmts   Miss  Cover
+---------------------------------------------------------------
+app\__init__.py                                38      3    92%
+app\api\__init__.py                             0      0   100%
+app\api\belgeler.py                            43      1    98%
+app\api\cikarim.py                             62      2    97%
+app\api\kimlik.py                              43      0   100%
+app\api\rapor.py                               22      0   100%
+app\api\routes.py                              13      1    92%
+app\api\yetki.py                               30      0   100%
+app\data\__init__.py                            0      0   100%
+app\data\db.py                                  9      1    89%
+app\data\migrate.py                            20     20     0%
+app\data\models.py                              7      0   100%
+app\data\repositories\__init__.py               0      0   100%
+app\data\repositories\api_repo.py               6      0   100%
+app\data\repositories\belge_repo.py            19      1    95%
+app\data\repositories\cikarim_repo.py          35      4    89%
+app\data\repositories\duzeltme_repo.py         22      0   100%
+app\data\repositories\kimlik_repo.py           16      0   100%
+app\data\repositories\kullanici_repo.py        24      0   100%
+app\data\repositories\rapor_repo.py            11      0   100%
+app\data\repositories\sema_repo.py             15      0   100%
+app\services\__init__.py                        0      0   100%
+app\services\ai\__init__.py                     0      0   100%
+app\services\ai\cikti_dogrulama.py             90      2    98%
+app\services\ai\gemini.py                     113     14    88%
+app\services\ai\istem.py                       22      0   100%
+app\services\ai\yapay_zeka_cikarici.py         36      4    89%
+app\services\auth\__init__.py                   0      0   100%
+app\services\auth\kimlik_servisi.py           100      6    94%
+app\services\auth\parola.py                    34      2    94%
+app\services\auth\token.py                      9      0   100%
+app\services\belge_servisi.py                 119     17    86%
+app\services\cikarim_servisi.py               144      7    95%
+app\services\duzeltme_servisi.py               76      4    95%
+app\services\export\__init__.py                 0      0   100%
+app\services\extraction\__init__.py             0      0   100%
+app\services\extraction\eslestirici.py        120      9    92%
+app\services\extraction\metin_araclari.py      51      4    92%
+app\services\ocr\__init__.py                    0      0   100%
+app\services\ocr\harici_api.py                137      8    94%
+app\services\ocr\motor_secici.py               38      2    95%
+app\services\ocr\tesseract.py                  40      6    85%
+app\services\preprocessing\__init__.py          0      0   100%
+app\services\preprocessing\goruntu.py          92      2    98%
+app\services\rapor_servisi.py                 107      1    99%
+app\services\validation\__init__.py             0      0   100%
+app\services\validation\bicim.py               32      2    94%
+app\services\validation\dogrulayici.py         71      4    94%
+app\services\validation\kimlik_no.py           21      0   100%
+app\services\validation\onay_kurallari.py      20      1    95%
+---------------------------------------------------------------
+TOTAL                                        1907    128    93%
+============================ 232 passed in 53.67s =============================

@@ -83,6 +83,10 @@ def parametreler(kullanici, baslangic=None, bitis=None, sema_id=None, kapsam="ke
         sema = int(sema_id) if sema_id not in (None, "") else None
     except ValueError:
         raise RaporHatasi("sema_id sayı olmalı.")
+    # Hafta 13 düzeltmesi (H13-4): PostgreSQL INTEGER en fazla 2.147.483.647 tutar.
+    # Daha büyük bir sayı veritabanında "integer out of range" hatasıyla 500 veriyordu.
+    if sema is not None and not 1 <= sema <= 2_147_483_647:
+        raise RaporHatasi("sema_id geçersiz.")
     return {"kullanici_id": None if kapsam == "tum" else kullanici["id"], "sema_id": sema,
             "baslangic": baslangic_t, "bitis": bitis_t, "kapsam": kapsam}
 

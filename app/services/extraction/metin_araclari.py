@@ -53,11 +53,14 @@ def para_bul(satir):
 
 def para_coz(metin):
     """Tek bir para metnini çözer: "247,50" -> Decimal("247.50"). Çözemezse None."""
-    degerler = para_bul(str(metin or "").replace("TL", "").replace("₺", ""))
+    temiz = str(metin or "").replace("TL", "").replace("₺", "")
+    degerler = para_bul(temiz)
     if degerler:
         return degerler[-1]
     # Kuruşsuz yazılmış olabilir: "250" -> 250.00
-    duz = re.fullmatch(r"\s*(\d+)\s*", str(metin or ""))
+    # Hafta 13 düzeltmesi (H13-3): eskiden burada TEMİZLENMEMİŞ metin kullanılıyordu;
+    # "250 TL" yazınca "TL" yüzünden reddediliyordu.
+    duz = re.fullmatch(r"\s*(\d+)\s*", temiz)
     return Decimal(duz.group(1) + ".00") if duz else None
 
 

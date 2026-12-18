@@ -31,12 +31,18 @@ def degeri_bicimle(alan, deger):
 
     tip, ad = alan["veri_tipi"], alan["alan_adi"]
     if tip == "para":
+        # Hafta 13 (H13-1): eksi işareti sessizce siliniyordu ("-5,00" -> 5.00)
+        if re.search(r"^[-(]|[-)]$", metin.replace("TL", "").replace("₺", "").strip()):
+            return None, "Tutar negatif olamaz (iade fişleri desteklenmiyor)."
         tutar = para_coz(metin.replace(" ", ""))
         if tutar is None:
-            # Model "1234.50" yazdıysa para_coz zaten çözer; "1234.5" gibi tek haneli kuruş:
-            tek = re.fullmatch(r"(\d+)\.(\d)", metin)
+            # Model "1234.50" yazdıysa para_coz zaten çözer; "1234.5" / "1234,5" gibi tek haneli kuruş.
+            # Hafta 13 düzeltmesi (H13-2): eskiden sadece noktalı hali ("15.5") kabul ediliyordu,
+            # kullanıcının yazdığı "15,5" reddediliyordu.
+            tek = re.fullmatch(r"(\d+)[.,](\d)", metin.replace(" ", ""))
             tutar = para_coz(f"{tek.group(1)},{tek.group(2)}0") if tek else None
         return (f"{tutar:.2f}", None) if tutar is not None else (None, "Para biçimi anlaşılamadı.")
+
     if tip == "tarih":
         tarih = tarih_coz(metin)
         return (tarih.isoformat(), None) if tarih else (None, "Tarih biçimi anlaşılamadı.")

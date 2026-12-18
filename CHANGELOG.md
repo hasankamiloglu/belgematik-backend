@@ -13,6 +13,17 @@ Her sürüm GitHub'da bir **etiketle (tag)** işaretlenir: `git tag -a v0.7.0`.
 
 ---
 
+## [0.12.0] – Hafta 13 · Test ve hata ayıklama 🏷️ `v0.12.0`
+### Eklendi
+- `tests/test_sinir_durumlari.py`: para/tarih/VKN/KDV sınırları, kilitlenme sınırı, süresi dolmuş token, büyük id
+- Test piramidi işaretleri: `python -m pytest -m birim | entegrasyon | uctan_uca` (`tests/conftest.py`)
+- `pytest-cov` (test kapsamı), `docs/test-raporu.md` (piramit, senaryolar, kapsam, hata listesi, adım adım ayıklama)
+### Düzeltildi
+- **H13-1** `-5,00` girilince 5,00 olarak kaydediliyordu → "Tutar negatif olamaz" (öğrenci tarafından ayıklandı)
+- **H13-2** `15,5` (virgüllü tek haneli kuruş) reddediliyordu
+- **H13-3** `250 TL` (kuruşsuz + para birimi) reddediliyordu
+- **H13-4** Rapor `sema_id` çok büyükse 500 hatası veriyordu → 400
+
 ## [0.11.0] – Hafta 12 · Çıkarım kalitesi raporu 🏷️ `v0.11.0`
 ### Eklendi
 - **Rapor:** `GET /api/rapor/kalite` — alan/belge doğruluğu, onay oranı, alan bazında doğruluk ve bulunamama, güven kalibrasyonu, yöntem karşılaştırması, günlük işlenen/onaylanan; her oranda örnek sayısı (n) ve "az veri" işareti

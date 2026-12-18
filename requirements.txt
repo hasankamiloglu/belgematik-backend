@@ -9,3 +9,4 @@ Pillow>=11.0             # Görsel açma, kalite ölçme ve ön işleme (Hafta 6
 pytesseract>=0.3.10      # Tesseract OCR programını Python'dan çağırır (Hafta 7)
 requests>=2.31           # Harici OCR API'sine (OCR.space) HTTP isteği gönderir (Hafta 9)
 pytest>=8.0              # Otomatik testler
+pytest-cov>=5.0          # Test kapsamı (coverage) ölçümü (Hafta 13)

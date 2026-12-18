@@ -28,3 +28,7 @@ Thumbs.db
 # --- Log ve geçici dosyalar ---
 *.log
 instance/
+
+# --- Test kapsamı (coverage) çıktıları (Hafta 13) ---
+.coverage
+htmlcov/
