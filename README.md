@@ -10,9 +10,9 @@ Belgematik belgenin fotoğrafını alır, OCR ve yapay zekâ ile alanları (firm
 > - **belgematik-backend** (bu depo): Python + Flask API, iş kuralları, veritabanı
 > - **[belgematik-frontend](https://github.com/hasankamiloglu/belgematik-frontend)**: React arayüzü
 >
-> Durum: **v1.0.0 – FİNAL SÜRÜM (Hafta 15)** 🏷️ Git etiketi `v1.0.0` · Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
+> Durum: **v1.1.0 – Canlıya alma** (final sürüm v1.0.0 + Render) · Canlı adres: _kurulumdan sonra buraya yazılacak_ · Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 > **Final raporu:** [docs/final-rapor.md](docs/final-rapor.md) · **Demo senaryosu:** [docs/demo-senaryosu.md](docs/demo-senaryosu.md)
-> Her `git push`ta 253 otomatik test GitHub Actions'ta temiz bir makinede çalışır (**Actions** sekmesi).
+> Her `git push`ta 272 otomatik test GitHub Actions'ta temiz bir makinede çalışır (**Actions** sekmesi).
 
 ## Belgeler
 
@@ -27,6 +27,8 @@ Belgematik belgenin fotoğrafını alır, OCR ve yapay zekâ ile alanları (firm
 | [docs/kurulum-windows.md](docs/kurulum-windows.md) | Python, Git, Tesseract, PostgreSQL, Node.js kurulumu (adım adım) |
 | [docs/test-raporu.md](docs/test-raporu.md) | Test piramidi, senaryolar, kapsam, hata listesi |
 | [docs/guvenlik-notu.md](docs/guvenlik-notu.md) | Parola, token, yetki, gizli bilgiler, KVKK |
+| [docs/guvenlik-denetimi.md](docs/guvenlik-denetimi.md) | **20 maddelik güvenlik denetimi**: her madde, durumu ve kanıtı |
+| [docs/kapasite.md](docs/kapasite.md) | Yük kapasitesi: ölçümler, plan başına kaç kullanıcı |
 | [docs/haftalik/](docs/haftalik/) | Haftalık raporlar ve sözlü sınav cevapları |
 | [CHANGELOG.md](CHANGELOG.md) · [docs/ai-kullanim-gunlugu.md](docs/ai-kullanim-gunlugu.md) | Sürüm notları · Yapay zekâ kullanım günlüğü |
 
@@ -160,7 +162,7 @@ python run.py
 | İşlemede "OCR yapılamadı" | Tesseract kurulu değil: `python manage.py ocr-kontrol` |
 | Frontend'de "Sunucuya ulaşılamadı" | Backend çalışmıyor veya `CORS_ORIGINS` yanlış |
 
-**Canlıya alma:** [docs/dagitim.md](docs/dagitim.md) (`FLASK_ENV=production`, `gunicorn wsgi:app`, `Dockerfile`)
+**Canlıya alma:** [docs/dagitim.md](docs/dagitim.md): Render, tek adres (`render.yaml` + `Dockerfile`). Yerelde yeni sürüme geçince bir kez `python manage.py migrate` (migration 010: sistem şemaları).
 
 ## Klasör yapısı
 

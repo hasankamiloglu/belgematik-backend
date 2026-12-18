@@ -21,6 +21,7 @@ Hepsi giriş gerektirir. Kullanıcı id'si token'dan alınır (sahiplik).
 from flask import Blueprint, current_app, g, jsonify, request
 
 from app.api.yetki import giris_gerekli
+from app.api.hiz_siniri import hiz_siniri
 from app.services import cikarim_servisi, duzeltme_servisi
 from app.services.belge_servisi import BelgeHatasi
 from app.services.cikarim_servisi import CikarimHatasi
@@ -67,6 +68,7 @@ def sema_sil(sema_id):
 # ------------------------------------------------------------- belge işle
 @cikarim_bp.route("/belgeler/<int:belge_id>/isle", methods=["POST"])
 @giris_gerekli
+@hiz_siniri("isle", 15, 60, kullaniciya_gore=True)  # OCR en pahalı iş: kullanıcı başına dk'da 15
 def isle(belge_id):
     """
     Belgeyi seçilen şemayla işler.
@@ -92,6 +94,7 @@ def cikarim_sonucu(belge_id):
 # ------------------------------------------------------- düzeltme (Hafta 11)
 @cikarim_bp.route("/belgeler/<int:belge_id>/cikarim/alanlar/<int:alan_id>", methods=["PATCH"])
 @giris_gerekli
+@hiz_siniri("duzelt", 120, 60, kullaniciya_gore=True)
 def alan_duzelt(belge_id, alan_id):
     veri = request.get_json(silent=True) or {}
     if "deger" not in veri:

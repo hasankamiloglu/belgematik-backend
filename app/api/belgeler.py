@@ -17,6 +17,7 @@ import mimetypes
 from flask import Blueprint, current_app, g, jsonify, request, send_file
 
 from app.api.yetki import giris_gerekli
+from app.api.hiz_siniri import hiz_siniri
 from app.services import belge_servisi
 from app.services.belge_servisi import BelgeHatasi
 
@@ -36,6 +37,7 @@ def _klasor():
 
 @belge_bp.route("", methods=["POST"])
 @giris_gerekli
+@hiz_siniri("yukle", 20, 60, kullaniciya_gore=True)
 def yukle():
     """
     Dosya yükleme. Tarayıcı dosyayı "multipart/form-data" biçiminde gönderir.

@@ -15,6 +15,7 @@ from datetime import date
 from flask import Blueprint, Response, g, jsonify, request
 
 from app.api.yetki import giris_gerekli
+from app.api.hiz_siniri import hiz_siniri
 from app.services import rapor_servisi
 from app.services.rapor_servisi import RaporHatasi
 
@@ -34,12 +35,14 @@ def _istek():
 
 @rapor_bp.route("/kalite", methods=["GET"])
 @giris_gerekli
+@hiz_siniri("rapor", 30, 60, kullaniciya_gore=True)
 def kalite():
     return jsonify(rapor_servisi.kalite_raporu(g.kullanici, **_istek()))
 
 
 @rapor_bp.route("/kalite.csv", methods=["GET"])
 @giris_gerekli
+@hiz_siniri("rapor", 30, 60, kullaniciya_gore=True)
 def kalite_csv():
     rapor = rapor_servisi.kalite_raporu(g.kullanici, **_istek())
     ad = f"belgematik-kalite-raporu-{date.today().isoformat()}.csv"

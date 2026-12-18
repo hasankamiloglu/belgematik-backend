@@ -152,3 +152,62 @@ def test_env_example_ornek_anahtari_config_ile_ayni():
 
     metin = (Path(config.BASE_DIR) / ".env.example").read_text(encoding="utf-8")
     assert f"SECRET_KEY={config.ORNEK_GIZLI_ANAHTAR}" in metin
+
+
+# ---------------------------------------------------------------- v1.1.0: canlıya alma
+
+@pytest.fixture
+def tek_adres(tmp_path, monkeypatch):
+    """Derlenmiş frontend'i taklit eden klasör: backend ekranları da kendisi sunar."""
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html><title>Belgematik</title>", encoding="utf-8")
+    (tmp_path / "assets" / "index-abc.js").write_text("console.log(1)", encoding="utf-8")
+    (tmp_path.parent / "gizli.txt").write_text("SIR", encoding="utf-8")
+    monkeypatch.setattr(config.TestingConfig, "FRONTEND_KLASORU", str(tmp_path))
+    return create_app("testing").test_client()
+
+
+def test_frontend_ayni_adresten_sunulur(tek_adres):
+    ana = tek_adres.get("/")
+    assert ana.status_code == 200 and b"Belgematik" in ana.data
+    assert ana.headers["Cache-Control"] == "no-cache"
+    js = tek_adres.get("/assets/index-abc.js")
+    assert js.status_code == 200 and "max-age=31536000" in js.headers["Cache-Control"]
+    assert tek_adres.get("/api/saglik").get_json()["durum"] == "calisiyor"  # API etkilenmez
+
+
+def test_olmayan_api_adresi_json_404_doner(tek_adres):
+    cevap = tek_adres.get("/api/boyle-bir-sey-yok")
+    assert cevap.status_code == 404 and cevap.is_json
+
+
+def test_frontend_klasoru_disina_cikilamaz(tek_adres):
+    assert tek_adres.get("/../gizli.txt").status_code == 404
+    assert tek_adres.get("/assets/../../gizli.txt").status_code == 404
+    assert b"SIR" not in tek_adres.get("/%2e%2e/gizli.txt").data
+
+
+def test_frontend_yoksa_ana_adres_bilgi_doner(client):
+    assert client.get("/").is_json
+
+
+def test_ayni_adreste_cors_uyarisi_verilmez():
+    _, uyarilar = config.canli_ayar_sorunlari({**DOGRU_AYAR, "CORS_ORIGINS": ["http://localhost:5173"],
+                                               "FRONTEND_KLASORU": "/uygulama/frontend"})
+    assert uyarilar == []
+
+
+def test_sistem_semalari_migration_ile_gelir(conn):
+    """Canlıda seed çalışmaz; fis/fatura/kartvizit şemaları migration 010 ile gelmeli."""
+    from pathlib import Path
+
+    satirlar = conn.execute(
+        "SELECT s.ad, count(a.id) AS alan FROM semalar s JOIN sema_alanlari a ON a.sema_id = s.id "
+        "WHERE s.sistem_semasi_mi GROUP BY s.ad ORDER BY s.ad").fetchall()
+    assert [(r["ad"], r["alan"]) for r in satirlar] == [("fatura", 7), ("fis", 7), ("kartvizit", 4)]
+    # Tekrar çalıştırılırsa hiçbir şey eklemez (yerel veritabanlarını bozmaz)
+    with conn.transaction():
+        conn.execute((Path(config.BASE_DIR) / "db/migrations/010_sistem_semalari.sql").read_text(encoding="utf-8"))
+    tekrar = conn.execute("SELECT count(*) AS n FROM sema_alanlari a JOIN semalar s ON s.id = a.sema_id "
+                          "WHERE s.sistem_semasi_mi").fetchone()["n"]
+    assert tekrar == 18

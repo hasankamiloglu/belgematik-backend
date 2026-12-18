@@ -23,7 +23,7 @@ from app.services import sistem_servisi
 api_bp = Blueprint("api", __name__)
 
 # Uygulamanın sürüm numarası. Sağlık kontrolünde döndürülür.
-SURUM = "1.0.0"  # Hafta 15: FİNAL SÜRÜM (final entegrasyon ve savunma). Git etiketi: v1.0.0
+SURUM = "1.1.0"  # Canlıya alma (Render, tek adres). Git etiketi: v1.1.0
 
 # Ana modüller listesi: frontend bunu ana sayfada yol haritası olarak gösterir.
 # durum -> "hazir" (tamamlandı) veya "planli" (ileriki haftalarda)

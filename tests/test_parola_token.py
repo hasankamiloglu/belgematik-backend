@@ -84,3 +84,19 @@ def test_icerigi_degistirilen_token_reddedilir():
     )
     with pytest.raises(jwt.InvalidTokenError):
         token.token_coz(sahte, GIZLI)
+
+
+@pytest.mark.parametrize("deneme, email, beklenen", [
+    ("Password1", None, "yaygın"),          # sözlükte
+    ("Sifre123", None, "yaygın"),
+    ("aaaa1111", None, "farklı karakter"),
+    ("Hasan2026x", "hasan@ornek.test", "e-posta"),
+])
+def test_zayif_parola_reddedilir(deneme, email, beklenen):
+    """Güvenlik denetimi (v1.1.0): kuralı geçen ama tahmin edilmesi kolay parolalar."""
+    hatalar = parola.parola_kurallari(deneme, email)
+    assert any(beklenen in h for h in hatalar)
+
+
+def test_guclu_parola_kabul_edilir():
+    assert parola.parola_kurallari("Mavi-Kalem-47", "hasan@ornek.test") == []

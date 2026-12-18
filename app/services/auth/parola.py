@@ -40,6 +40,17 @@ ITERASYON = int(os.getenv("PAROLA_ITERASYON", "600000"))
 
 EN_AZ_UZUNLUK = 8
 
+# Güvenlik denetimi (v1.1.0): "harf + rakam, 8 karakter" kuralını geçen ama herkesin ilk
+# denediği parolalar. Saldırganlar önce bu listeleri dener (sözlük saldırısı).
+YAYGIN_PAROLALAR = {
+    "password1", "password123", "passw0rd", "qwerty123", "qwerty12", "qwertyuiop1", "abc12345",
+    "abcd1234", "a1234567", "1234567a", "12345678a", "123456789a", "1q2w3e4r", "1q2w3e4r5t",
+    "q1w2e3r4", "iloveyou1", "welcome1", "admin123", "admin1234", "letmein1", "sifre123",
+    "sifre1234", "parola123", "parola1234", "galatasaray1",
+    "fenerbahce1", "besiktas1", "trabzonspor1", "turkiye123", "istanbul34", "ankara06",
+    "asdf1234", "zxcv1234", "sunshine1", "monkey123", "dragon123", "football1", "baseball1",
+}
+
 
 def hash_olustur(parola):
     """
@@ -93,12 +104,21 @@ def _hesapla(parola, tuz, tekrar):
     return hashlib.pbkdf2_hmac("sha256", parola.encode("utf-8"), tuz.encode("utf-8"), tekrar).hex()
 
 
-def parola_kurallari(parola):
+def parola_kurallari(parola, email=None):
     """
     Parolanın güçlülük kurallarını kontrol eder.
+    email verilirse parolanın e-postanın kullanıcı adını içermesi de engellenir.
     Döndürür: hata mesajları listesi. Boş liste -> parola uygun.
     """
     hatalar = []
+    kucuk = parola.lower()
+    if kucuk in YAYGIN_PAROLALAR:
+        hatalar.append("Bu parola çok yaygın; tahmin edilmesi kolay. Başka bir parola seçin.")
+    elif len(set(kucuk)) < 4:
+        hatalar.append("Parola en az 4 farklı karakter içermeli (ör. aaaa1111 olmaz).")
+    kullanici_adi = (email or "").split("@")[0].lower()
+    if len(kullanici_adi) >= 4 and kullanici_adi in kucuk:
+        hatalar.append("Parola e-posta adresinizdeki adı içermemeli.")
     if len(parola) < EN_AZ_UZUNLUK:
         hatalar.append(f"Parola en az {EN_AZ_UZUNLUK} karakter olmalı.")
     if len(parola) > 128:

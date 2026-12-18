@@ -92,7 +92,7 @@ def kayit_ol(ad_soyad, email, parola, rol="bireysel"):
         hatalar.append("Geçerli bir e-posta adresi girin.")
     if rol not in ROLLER:
         hatalar.append(f"Hesap türü şunlardan biri olmalı: {', '.join(ROLLER)}.")
-    hatalar += parola_araci.parola_kurallari(parola)
+    hatalar += parola_araci.parola_kurallari(parola, email)
     if hatalar:
         raise KimlikHatasi("Kayıt bilgileri geçersiz.", 400, hatalar)
 

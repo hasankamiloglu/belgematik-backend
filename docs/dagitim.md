@@ -1,7 +1,7 @@
-# Dağıtım Hazırlığı (Hafta 14)
+# Dağıtım: Canlıya Alma (Hafta 14 hazırlık, v1.1.0 canlı)
 
 Bu belge uygulamanın **başka bir bilgisayarda veya canlı sunucuda** çalıştırılması için gerekenleri anlatır.
-Bu hafta canlıya **alınmadı**; amaç, alındığında sürpriz yaşanmamasıdır.
+Hafta 14'te hazırlık yapıldı; **v1.1.0'da Render'a alındı** (bölüm 3).
 
 ## 1. Ortam değişkenleri (environment variables)
 
@@ -43,26 +43,44 @@ Ayarlar koda yazılmaz, ortamdan okunur. Yerelde `.env` dosyasından, canlıda s
 | Veritabanı + migration | `GET /api/hazir` | `503` + hangi migration eksik |
 | Kurulum listesi | `python manage.py ortam-kontrol` | ✔ / ⚠ / ✘ listesi, sorun varsa çıkış kodu 1 |
 
-## 3. Canlıya alma planı
+## 3. Canlıya alma (v1.1.0): Render, tek adres
 
-| Parça | Önerilen servis | Neden |
-|---|---|---|
-| Frontend | **Vercel** veya Netlify (ücretsiz) | Statik dosya; `npm run build` → `dist/`. Hash tabanlı rota (`#/rapor`) kullandığımız için sunucuda yönlendirme kuralı **gerekmez**. |
-| Backend | **Render** Web Service (Docker) | Tesseract gibi bir **program** gerekiyor; hazır Python ortamında yok. `Dockerfile` ile birlikte kurulur. |
-| Veritabanı | Render PostgreSQL veya Neon (ücretsiz) | `DATABASE_URL` verir |
+**Karar:** Frontend ayrı bir yere değil, backend ile **aynı kutuya** konuldu.
 
-### Adımlar
+```
+https://<servis>.onrender.com/        -> React ekranları (derlenmiş dosyalar, Flask sunar)
+https://<servis>.onrender.com/api/... -> API
+```
 
-1. Veritabanını oluştur → bağlantı adresini kopyala.
-2. Render'da **New → Web Service → belgematik-backend** deposu → Runtime: **Docker**.
-3. Environment: `SECRET_KEY` (yeni üret), `DATABASE_URL`, `CORS_ORIGINS` (frontend adresi), isteğe bağlı API anahtarları. `FLASK_ENV=production` Dockerfile'da hazır.
-4. Health Check Path: `/api/saglik`. Açılınca tarayıcıdan `/api/hazir` → `"hazir": true` görülmeli.
-5. Vercel'de **belgematik-frontend** → Build: `npm run build`, Output: `dist`, Environment: `VITE_API_URL=https://<backend-adresi>/api`.
-6. Backend'in `CORS_ORIGINS` değerine Vercel adresini yaz → yeniden başlat.
-7. İlk yönetici: sunucunun Shell ekranında `python manage.py yonetici EMAIL`.
+| Neden tek adres? | |
+|---|---|
+| CORS sorunu yok | Ekranlar ve API aynı adreste; tarayıcı engellemez |
+| "Backend adresi ne?" sorunu yok | Frontend `VITE_API_URL=/api` ile derlenir; adres değişse de çalışır |
+| Tek servis, tek kurulum | Ücretsiz planda yönetmesi kolay |
+| Bedeli | Frontend değişince backend servisi yeniden derlenir (Render'da "Manual Deploy") |
 
-Başlatma komutu (Dockerfile'da): `python manage.py migrate && gunicorn wsgi:app --workers 2 --timeout 120`
-Migration her açılışta çalışır; uygulanmış olanları atladığı için zararsızdır.
+**Nasıl çalışıyor:**
+- `Dockerfile` 1. aşamada frontend deposunu GitHub'dan indirip derler; 2. aşamada Python + Tesseract + backend kurar ve derlenmiş ekranları `FRONTEND_KLASORU`'na koyar.
+- Açılışta `python manage.py migrate` çalışır. Migration 010 sistem şemalarını (fis, fatura, kartvizit) ekler.
+- Canlıda **seed çalıştırılmaz**, çünkü seed bilinen parolalı örnek hesaplar oluşturur. Kullanıcılar kendileri kayıt olur.
+- `render.yaml` (Blueprint) veritabanını ve web servisini birlikte kurar. `SECRET_KEY`'i Render rastgele üretir, `DATABASE_URL`'i veritabanından alır.
+
+### Adımlar (bir kez)
+
+1. https://render.com → **GitHub ile giriş** (hesabı öğrenci kendisi açar).
+2. **New → Blueprint** → `belgematik-backend` deposunu seç → Render `render.yaml`'ı okur.
+3. Sorulan `OCR_API_ANAHTARI` ve `AI_API_ANAHTARI` değerlerini **kendin** yaz (`.env`'dekiler) ya da boş bırak → **Apply**.
+4. İlk derleme 5–10 dk sürer (Logs ekranı). Bitince servis adresine git: `/api/hazir` → `"hazir": true`.
+5. Siteyi aç, kayıt ol, demo fişini yükle, uçtan uca dene.
+
+### Ücretsiz planın sınırları (bilerek kabul edildi)
+
+| Sınır | Etkisi |
+|---|---|
+| 15 dk istek gelmezse servis uyur | İlk açılış 30–60 sn sürer; sonra normal |
+| Disk kalıcı değil | Yeniden başlayınca yüklenen **görseller** silinir; çıkarılan veriler veritabanında kalır |
+| Ücretsiz PostgreSQL süreli (Render: 30 gün) | Süre dolmadan yükseltilmeli veya başka bir ücretsiz veritabanına (ör. Neon) taşınmalı |
+| 512 MB bellek | gunicorn 1 işçi + 4 iş parçacığı ile çalışır |
 
 ## 4. Karşılaşılabilecek sorunlar
 
@@ -88,4 +106,4 @@ Migration her açılışta çalışır; uygulanmış olanları atladığı için
 - [ ] `/api/hazir` → 200
 - [ ] Gerçek kişisel veri yok (sadece sentetik örnekler)
 
-> `Dockerfile` hazırlandı ama Docker bu hafta çalıştırılarak **denenmedi** (bilgisayarda Docker kurulu değil). Canlıya alma sırasında ilk iş `docker build` ile denenmeli.
+> Canlıya almadan önce aynı ayarlar (production, tek adres, seed'siz boş veritabanı) yerelde denendi: kayıt → yükleme → çıkarım → düzeltme → onay → rapor çalıştı. Docker derlemesinin kendisi Render'da yapılır.

@@ -1,0 +1,41 @@
+# render.yaml - Render "Blueprint" dosyası (v1.1.0: canlıya alma).
+#
+# Render bu dosyayı okuyup TEK tıkla iki şey kurar:
+#   1) belgematik-db : PostgreSQL veritabanı (ücretsiz plan)
+#   2) belgematik    : Dockerfile'dan derlenen web servisi (backend + ekranlar aynı adreste)
+#
+# Gizli değerler bu dosyaya YAZILMAZ:
+#   - SECRET_KEY   -> Render kendisi rastgele üretir (generateValue)
+#   - DATABASE_URL -> Render veritabanından kendisi alır (fromDatabase)
+#   - OCR / Gemini anahtarları -> "sync: false": kurulumda Render ekranında SİZ yazarsınız
+#     (boş bırakılırsa sadece Tesseract ve kural tabanlı yöntem çalışır)
+
+databases:
+  - name: belgematik-db
+    plan: free
+    region: frankfurt
+    databaseName: belgematik
+    user: belgematik
+
+services:
+  - type: web
+    name: belgematik
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/saglik
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: belgematik-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: OCR_MOTORU
+        value: otomatik
+      - key: OCR_API_ANAHTARI
+        sync: false
+      - key: AI_API_ANAHTARI
+        sync: false

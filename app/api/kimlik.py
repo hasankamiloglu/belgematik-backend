@@ -14,6 +14,7 @@ Bu dosya iş kuralı içermez: isteği okur, servisi çağırır, JSON cevap dö
 from flask import Blueprint, current_app, g, jsonify, request
 
 from app.api.yetki import giris_gerekli, yetki_gerekli
+from app.api.hiz_siniri import hiz_siniri
 from app.services.auth import kimlik_servisi
 from app.services.auth.kimlik_servisi import KimlikHatasi
 from app.services.ocr import motor_secici
@@ -43,6 +44,7 @@ def _govde():
 
 
 @kimlik_bp.route("/kayit", methods=["POST"])
+@hiz_siniri("kayit", 5, 3600)  # aynı IP'den saatte en çok 5 hesap (sahte hesap seli)
 def kayit():
     """Beklenen gövde: {"ad_soyad", "email", "parola", "rol"}  ->  201 Created"""
     veri = _govde()
@@ -54,6 +56,7 @@ def kayit():
 
 
 @kimlik_bp.route("/giris", methods=["POST"])
+@hiz_siniri("giris", 20, 60)   # aynı IP'den dakikada 20 deneme (farklı e-postalarla parola tarama)
 def giris():
     """Beklenen gövde: {"email", "parola"}  ->  200 + token"""
     veri = _govde()

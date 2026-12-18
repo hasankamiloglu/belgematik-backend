@@ -13,6 +13,26 @@ Her sürüm GitHub'da bir **etiketle (tag)** işaretlenir: `git tag -a v0.7.0`.
 
 ---
 
+## [1.1.0] – Canlıya alma 🏷️ `v1.1.0`
+### Eklendi
+- **Tek adres:** canlıda backend, derlenmiş React ekranlarını da kendisi sunar (`FRONTEND_KLASORU`). Site `/`, API `/api`: CORS ve adres ayarı gerekmez
+- `Dockerfile` iki aşamalı: frontend GitHub'dan indirilip derlenir + Python, Tesseract (Türkçe), gunicorn (1 işçi, 4 iş parçacığı)
+- `render.yaml` (Render Blueprint): PostgreSQL + web servisi tek tıkla; `SECRET_KEY` Render'da üretilir, anahtarlar kurulumda girilir
+- Migration 010: sistem şemaları (fis, fatura, kartvizit) artık migration ile geliyor; canlıda seed (bilinen parolalı örnek hesaplar) gerekmez
+- 6 yeni test (tek adresten sunma, klasör dışına çıkma engeli, JSON 404, migration 010'un tekrar çalıştırılabilmesi)
+### Güvenlik denetimi (20 madde, `docs/guvenlik-denetimi.md`)
+- **Hız sınırı** (`app/api/hiz_siniri.py`): kayıt 5/saat/IP, giriş 20/dk/IP, yükleme 20/dk, işleme 15/dk, düzeltme 120/dk, rapor 30/dk → 429 + Retry-After; Render arkasında doğru IP için ProxyFix
+- **Güvenlik başlıkları:** Content-Security-Policy, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (canlıda)
+- Beklenmeyen hatada ayrıntısız JSON 500 (stack trace sadece sunucu günlüğünde)
+- **Zayıf parola:** yaygın parolalar listesi, en az 4 farklı karakter, parola e-postadaki adı içeremez
+- CSV'de Excel formül enjeksiyonu koruması
+- Bağımlılık alt sınırları güvenlik düzeltmeli sürümlere çekildi (Flask ≥3.1.1, Pillow ≥11.3, requests ≥2.32.4, PyJWT ≥2.10.1); GitHub Dependabot uyarıları açılacak (depo ayarı)
+- `docs/kapasite.md`: ölçülen süreler ve Render planlarına göre kaç kullanıcı kaldırır
+- 13 yeni güvenlik testi. Toplam **272 test**
+### Değişti
+- `docs/dagitim.md`: plan yerine gerçek canlıya alma adımları ve ücretsiz planın sınırları
+- Frontend aynı adresten sunuluyorsa CORS uyarısı verilmez
+
 ## [1.0.0] – Hafta 15 · FİNAL SÜRÜM 🏷️ `v1.0.0`
 Final entegrasyon ve savunma hazırlığı. Bilinçli olarak **yeni özellik eklenmedi**; sadece doğrulama, belgeler ve provada bulunan küçük düzeltmeler.
 ### Eklendi

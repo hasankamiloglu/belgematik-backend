@@ -60,6 +60,15 @@ class Config:
     # CORS_ORIGINS -> Backend'e istek atmasına izin verilen frontend adresleri.
     # React geliştirme sunucusu varsayılan olarak 5173 portunda çalışır.
     # .env içinde virgülle ayırarak değiştirilebilir (canlıda frontend'in adresi yazılır).
+    # Canlıya alma (v1.1.0): frontend'in DERLENMİŞ dosyalarının klasörü (npm run build -> dist/).
+    # Doluysa backend ekranları da kendisi sunar: site ve API AYNI adreste olur
+    # (https://belgematik.onrender.com ve .../api). Böylece CORS ve "backend adresi ne?" sorunu
+    # ortadan kalkar. Geliştirmede boştur; frontend ayrıca npm run dev ile çalışır.
+    FRONTEND_KLASORU = os.getenv("FRONTEND_KLASORU", "")
+
+    # Güvenlik denetimi (v1.1.0): istek hızı sınırı açık mı? (app/api/hiz_siniri.py)
+    HIZ_SINIRI = True
+
     # Hafta 14: sondaki "/" silinir ("https://site.app/" yazılsa da eşleşsin), boşlar atlanır.
     CORS_ORIGINS = [
         adres.strip().rstrip("/")
@@ -83,6 +92,8 @@ class TestingConfig(Config):
     """Otomatik testler çalışırken kullanılan ayarlar."""
 
     TESTING = True
+    # Testler aynı IP'den saniyede onlarca kayıt/giriş yapar; sınır kendi testlerinde açılır.
+    HIZ_SINIRI = False
 
 
 class ProductionConfig(Config):
@@ -115,7 +126,9 @@ def canli_ayar_sorunlari(ayar):
         hatalar.append("Canlı ortamda DEBUG açık olamaz (hata sayfası kodu ve ayarları gösterir).")
 
     kokenler = ayar.get("CORS_ORIGINS") or []
-    if not kokenler or all("localhost" in k or "127.0.0.1" in k for k in kokenler):
+    if ayar.get("FRONTEND_KLASORU"):
+        kokenler = []  # frontend aynı adresten sunuluyor: CORS gerekmez, uyarı da gereksiz
+    elif not kokenler or all("localhost" in k or "127.0.0.1" in k for k in kokenler):
         uyarilar.append("CORS_ORIGINS sadece yerel adresler içeriyor; canlı frontend adresini ekleyin.")
     if any(k.startswith("http://") and "localhost" not in k and "127.0.0.1" not in k for k in kokenler):
         uyarilar.append("CORS_ORIGINS içinde https olmayan bir adres var.")

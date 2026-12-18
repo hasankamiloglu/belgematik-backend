@@ -1,16 +1,28 @@
-# Dockerfile - Backend'i canlı sunucuda çalıştırmak için kutu (container) tarifi (Hafta 14).
+# Dockerfile - Belgematik'in canlı sunucuda çalışan TEK kutusu (Hafta 14, v1.1.0'da tamamlandı).
 #
-# Neden Docker? Belgematik, Python kütüphanelerinin yanında bilgisayarda kurulu bir PROGRAM
-# (Tesseract OCR + Türkçe dil paketi) ister. Render gibi servislerin hazır Python ortamında
-# Tesseract yoktur; Docker ile ikisini birlikte kurarız. Her yerde AYNI ortam oluşur.
+# İki aşama (multi-stage build):
+#   1) "frontend" aşaması: belgematik-frontend deposunu GitHub'dan indirir ve derler (npm run build).
+#      VITE_API_URL=/api -> ekranlar API'yi AYNI adreste arar (CORS gerekmez).
+#   2) Asıl kutu: Python + Tesseract OCR (Türkçe) + backend kodu + 1. aşamanın derlediği ekranlar.
+#      Flask, FRONTEND_KLASORU'ndaki dosyaları "/" adresinden sunar; API "/api" altındadır.
 #
-# Yerelde denemek (Docker kuruluysa):
-#   docker build -t belgematik-backend .
-#   docker run --env-file .env -p 5000:5000 -e PORT=5000 belgematik-backend
+# Neden Docker? Belgematik bilgisayarda kurulu bir PROGRAM (Tesseract) ister. Render gibi
+# servislerin hazır Python ortamında yoktur; Docker ile ikisini birlikte kurarız.
 #
 # Gizli bilgiler (SECRET_KEY, DATABASE_URL, API anahtarları) bu dosyaya YAZILMAZ;
-# sunucunun "Environment" ayarlarından verilir. .env dosyası kutuya KOPYALANMAZ (.dockerignore).
+# sunucunun "Environment" ayarlarından verilir. .env kutuya KOPYALANMAZ (.dockerignore).
 
+# ---------------------------------------------------------------- 1) Frontend'i derle
+FROM node:20-alpine AS frontend
+ARG FRONTEND_REPO=https://github.com/hasankamiloglu/belgematik-frontend.git
+ARG FRONTEND_REF=main
+RUN apk add --no-cache git
+RUN git clone --depth 1 --branch "$FRONTEND_REF" "$FRONTEND_REPO" /fe
+WORKDIR /fe
+RUN npm install --no-audit --no-fund
+RUN VITE_API_URL=/api npm run build
+
+# ---------------------------------------------------------------- 2) Backend + Tesseract
 FROM python:3.12-slim
 
 # Tesseract OCR + Türkçe ve İngilizce dil paketleri
@@ -25,10 +37,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+COPY --from=frontend /fe/dist /uygulama/frontend
 
 ENV FLASK_ENV=production \
+    FRONTEND_KLASORU=/uygulama/frontend \
     PYTHONUNBUFFERED=1
 
-# Başlarken: 1) eksik migration'ları uygula  2) gunicorn ile sunucuyu aç.
-# gunicorn, sunucunun verdiği PORT değişkenini kendisi okur. OCR uzun sürebildiği için timeout 120 sn.
-CMD ["sh", "-c", "python manage.py migrate && gunicorn wsgi:app --workers 2 --timeout 120 --bind 0.0.0.0:${PORT:-5000}"]
+# Başlarken: 1) eksik migration'ları uygula (sistem şemaları dahil)  2) gunicorn ile sunucuyu aç.
+# Ücretsiz sunucuda bellek 512 MB: 1 işçi süreç + 4 iş parçacığı (OCR bellek yer).
+# OCR uzun sürebildiği için zaman aşımı 120 sn. PORT'u sunucu verir (Render: 10000).
+CMD ["sh", "-c", "python manage.py migrate && exec gunicorn wsgi:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:${PORT:-5000}"]

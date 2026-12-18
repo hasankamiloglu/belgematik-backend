@@ -177,6 +177,18 @@ def _sayi(x):
     return "" if x is None else f"{x * 100:.1f}".replace(".", ",")
 
 
+def _hucre(deger):
+    """
+    Güvenlik denetimi (v1.1.0) - CSV/Excel formül enjeksiyonu: "=", "+", "-", "@" ile başlayan
+    metni Excel FORMÜL olarak çalıştırır (ör. =HYPERLINK(...)). Bu metinlerin başına ' eklenir,
+    Excel onları düz yazı gösterir. Şema ve alan adları zaten sadece harf/rakam/_ kabul ediyor;
+    bu ikinci bir kilit (savunma derinliği).
+    """
+    if isinstance(deger, str) and deger[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + deger
+    return deger
+
+
 def csv_olustur(rapor):
     """
     Raporu Excel'de açılabilen CSV'ye çevirir.
@@ -201,13 +213,13 @@ def csv_olustur(rapor):
     y.writerow(["ALAN BAZINDA", "Şema", "Çıkarım", "Onaylı", "Düzeltilen", "Doğruluk (%)",
                 "Bulunamadı", "Bulunamama (%)", "Ort. ilk güven (%)"])
     for a in rapor["alanlar"]:
-        y.writerow([a["alan_adi"], a["sema"], a["toplam"], a["onayli"], a["duzeltilen"],
+        y.writerow([_hucre(a["alan_adi"]), _hucre(a["sema"]), a["toplam"], a["onayli"], a["duzeltilen"],
                     _sayi(a["dogruluk"]["oran"]), a["bulunamadi"], _sayi(a["bulunamama"]["oran"]),
                     _sayi(a["ort_ilk_guven"])])
     y.writerow([])
     y.writerow(["YÖNTEM", "Çıkarım", "Onaylanan", "Doğruluk (%)", "Ort. ilk güven (%)"])
     for m in rapor["yontemler"]:
-        y.writerow([m["yontem"], m["cikarim"], m["onaylanan"], _sayi(m["dogruluk"]["oran"]),
+        y.writerow([_hucre(m["yontem"]), m["cikarim"], m["onaylanan"], _sayi(m["dogruluk"]["oran"]),
                     _sayi(m["ort_ilk_guven"])])
     y.writerow([])
     y.writerow(["GÜVEN ARALIĞI", "Alan", "Gerçek doğruluk (%)"])

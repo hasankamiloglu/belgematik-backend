@@ -1,13 +1,17 @@
 # requirements.txt -> projenin ihtiyaç duyduğu Python kütüphaneleri.
 # Kurmak için:  pip install -r requirements.txt
+#
+# Güvenlik denetimi (v1.1.0): alt sınırlar, bilinen güvenlik açıkları KAPATILMIŞ sürümlere
+# yükseltildi. Canlı sunucu her derlemede bu sınırların üstündeki EN YENİ sürümü kurar.
+# GitHub Dependabot uyarıları (depo ayarı) açığı olan kütüphaneyi bildirir.
 
-Flask>=3.0,<4.0          # Web çatısı (framework)
+Flask>=3.1.1,<4.0        # Web çatısı (framework)
 python-dotenv>=1.0       # .env dosyasındaki gizli ayarları okur
 psycopg[binary]>=3.2     # PostgreSQL sürücüsü: Python'un veritabanıyla konuşmasını sağlar (Hafta 4)
-PyJWT>=2.8               # JWT token üretme/doğrulama: giriş ve oturum yönetimi (Hafta 5)
-Pillow>=11.0             # Görsel açma, kalite ölçme ve ön işleme (Hafta 6)
+PyJWT>=2.10.1            # JWT token üretme/doğrulama: giriş ve oturum yönetimi (Hafta 5)
+Pillow>=11.3             # Görsel açma, kalite ölçme ve ön işleme (Hafta 6)
 pytesseract>=0.3.10      # Tesseract OCR programını Python'dan çağırır (Hafta 7)
-requests>=2.31           # Harici OCR API'sine (OCR.space) HTTP isteği gönderir (Hafta 9)
+requests>=2.32.4         # Harici OCR API'sine (OCR.space) HTTP isteği gönderir (Hafta 9)
 pytest>=8.0              # Otomatik testler
 pytest-cov>=5.0          # Test kapsamı (coverage) ölçümü (Hafta 13)
 gunicorn>=23.0; sys_platform != "win32"  # Canlı sunucu (sadece Linux'ta kurulur; Windows'ta atlanır) (Hafta 14)
