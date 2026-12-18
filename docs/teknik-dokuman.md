@@ -1,4 +1,4 @@
-# Teknik Doküman – Belgematik (v0.13.0)
+# Teknik Doküman – Belgematik (v1.0.0)
 
 Bu belge projeyi hiç görmemiş bir geliştiricinin **"nerede ne var, bir istek nasıl işleniyor?"** sorularına cevap vermesi için yazıldı.
 Kurulum için: [README.md](../README.md) · Bütün API uçları: [api.md](api.md) · Canlıya alma: [dagitim.md](dagitim.md)
@@ -69,7 +69,7 @@ Diyagram ve açıklamalar: [veri-modeli.md](veri-modeli.md), [veritabani.md](ver
 | Ortamlar | `FLASK_ENV` = development / testing / production; canlıda eksik ayarla başlamaz | [dagitim.md](dagitim.md) |
 | Hata yönetimi | Servis hata sınıfları + `errorhandler`; dış servis hatası 503, yedek motor | [harici-api.md](harici-api.md) |
 | Kişisel veri (KVKK) | Sadece sentetik örnek veri; kullanıcı sadece kendi belgesini görür; yüklemeler Git'e gitmez | [guvenlik-notu.md](guvenlik-notu.md) |
-| Testler | 252 test: birim / entegrasyon / uçtan uca; her push'ta GitHub Actions | [test-raporu.md](test-raporu.md) |
+| Testler | 253 test: birim / entegrasyon / uçtan uca; her push'ta GitHub Actions | [test-raporu.md](test-raporu.md) |
 | Yapay zekâ şeffaflığı | Model, istem sürümü ve ham çıktı kaydedilir ve ekranda gösterilir | [yapay-zeka.md](yapay-zeka.md) |
 
 ## 7. Yeni bir özellik eklemek (örnek: yeni bir alan tipi)

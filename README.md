@@ -4,19 +4,22 @@
 
 KOBİ'ler ve muhasebeciler her ay yüzlerce belgeyi elle sisteme giriyor. Bu hem yorucu hem de hataya açık.
 Belgematik belgenin fotoğrafını alır, OCR ve yapay zekâ ile alanları (firma, vergi no, tarih, KDV, toplam…)
-çıkarır, kurallarla doğrular ve sonucu Excel / CSV / JSON olarak verir.
+çıkarır, kurallarla doğrular; kullanıcı düzeltip onaylar. Sonuç API'den JSON olarak, kalite raporu Excel uyumlu CSV olarak alınır.
 
 > Proje iki ayrı depodan oluşur:
 > - **belgematik-backend** (bu depo): Python + Flask API, iş kuralları, veritabanı
 > - **[belgematik-frontend](https://github.com/hasankamiloglu/belgematik-frontend)**: React arayüzü
 >
-> Durum: **v0.13.0 – Dokümantasyon, arayüz iyileştirme ve dağıtım hazırlığı (Hafta 14)** 🏷️ Git etiketi `v0.13.0` · Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
-> Her `git push`ta 252 otomatik test GitHub Actions'ta temiz bir makinede çalışır (**Actions** sekmesi).
+> Durum: **v1.0.0 – FİNAL SÜRÜM (Hafta 15)** 🏷️ Git etiketi `v1.0.0` · Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
+> **Final raporu:** [docs/final-rapor.md](docs/final-rapor.md) · **Demo senaryosu:** [docs/demo-senaryosu.md](docs/demo-senaryosu.md)
+> Her `git push`ta 253 otomatik test GitHub Actions'ta temiz bir makinede çalışır (**Actions** sekmesi).
 
 ## Belgeler
 
 | Belge | İçerik |
 |---|---|
+| [docs/final-rapor.md](docs/final-rapor.md) | **Final raporu:** sayılar, mimari kararların artı/eksileri, yapay zekâ kullanımı, ölçeklendirme, sınırlamalar |
+| [docs/demo-senaryosu.md](docs/demo-senaryosu.md) | Savunma demosu: adım adım, süreli, yedek planlı |
 | [docs/teknik-dokuman.md](docs/teknik-dokuman.md) | **Mimari, modüller, bir belgenin yolculuğu**, veri modeli, kesişen konular |
 | [docs/api.md](docs/api.md) | **Bütün API uçları**: gövde, parametre, cevap, hata kodları |
 | [docs/dagitim.md](docs/dagitim.md) | Ortam değişkenleri, canlı ortam kontrolleri, Render + Vercel planı, olası sorunlar |
@@ -60,6 +63,7 @@ Modüle özel belgeler: [veritabani](docs/veritabani.md) · [veri-modeli](docs/v
 | Kalite raporu | Doğruluk metrikleri, grafikler, CSV dışa aktarma, uyarılar | ✅ Hafta 12 |
 | Test ve hata ayıklama | Test piramidi, sınır durumları, kapsam, hata listesi | ✅ Hafta 13 |
 | Dokümantasyon ve dağıtım hazırlığı | Teknik doküman, API belgesi, erişilebilirlik, canlı ortam kontrolleri, Dockerfile | ✅ Hafta 14 |
+| **Final sürüm** | Uçtan uca final senaryo testi, final raporu, demo ve sunum | ✅ Hafta 15 · `v1.0.0` |
 | Dışa aktarma | Belge verisini Excel / JSON olarak indirme (rapor CSV'si hazır) | ⏳ |
 
 ## Teknolojiler

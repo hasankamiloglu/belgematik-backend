@@ -11,6 +11,9 @@ uygulamayı baştan sona kullanmasını taklit eder ve TÜM modüllerin birlikte
     Hafta 4  her adımın sonucu veritabanında doğru tablolarda mı?
     Hafta 5  yönetici kullanıcıyı görüyor ─▶ çıkış ─▶ eski token geçersiz
 
+Hafta 15 (final, v1.0.0): test_final_tum_moduller_tek_senaryoda eklendi. Savunmadaki
+demonun AYNISI: yükle → çıkar → düzelt → onayla → kilit → rapor → CSV → hazırlık → çıkış.
+
 Herhangi bir modül diğerini bozarsa (ör. ön işleme görselin yolunu değiştirirse
 OCR bulamaz) bu test kırılır. Buna REGRESYON testi denir: yeni kod eskiyi bozdu mu?
 
@@ -140,3 +143,65 @@ def test_api_surumu_changelog_ile_ayni(client):
     changelog = (Path(__file__).resolve().parent.parent / "CHANGELOG.md").read_text(encoding="utf-8")
     son_surum = re.search(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.MULTILINE).group(1)
     assert client.get("/api/saglik").get_json()["surum"] == son_surum
+
+
+def test_final_tum_moduller_tek_senaryoda(client):
+    """
+    Hafta 15 - FİNAL ENTEGRASYON: savunmada gösterilecek demonun otomatik hali.
+    3. haftadan 14. haftaya kadar her modül bu tek senaryoda en az bir kez çalışır.
+    Bu test yeşilse demo da çalışır (demodan önce: python -m pytest -m uctan_uca).
+    """
+    # Hafta 14: sistem hazır mı?
+    assert client.get("/api/hazir").get_json()["hazir"] is True
+
+    # Hafta 5: kayıt + giriş
+    email, parola = "test_final@ornek.test", "Final2026x"
+    assert client.post("/api/auth/kayit", json={
+        "ad_soyad": "Final Kullanici", "email": email, "parola": parola, "rol": "muhasebeci"}).status_code == 201
+    b = {"Authorization": f"Bearer {client.post('/api/auth/giris', json={'email': email, 'parola': parola}).get_json()['token']}"}
+
+    # Hafta 6: yükleme + ön işleme
+    veri = bayt(belge_gorseli(BELGELER["fis_dogru"]))
+    cevap = client.post("/api/belgeler", headers=b, content_type="multipart/form-data",
+                        data={"dosya": (io.BytesIO(veri), "final_fis.jpg")})
+    assert cevap.status_code == 201
+    belge_id = cevap.get_json()["belge"]["id"]
+
+    # Hafta 7 + 9: OCR + kural tabanlı çıkarım (motor seçimi yapıldı, kaydedildi)
+    fis_id = next(s["id"] for s in client.get("/api/semalar", headers=b).get_json()["semalar"] if s["ad"] == "fis")
+    sonuc = client.post(f"/api/belgeler/{belge_id}/isle", headers=b, json={"sema_id": fis_id}).get_json()
+    alanlar = {a["alan_adi"]: a for a in sonuc["alanlar"]}
+    assert alanlar["toplam_tutar"]["deger"] == "247.50"
+    assert sonuc["ocr_motoru"]
+
+    # Hafta 11 + 13: geçersiz düzeltme reddedilir (H13-1: negatif tutar), geçerli düzeltme kaydedilir
+    yol = f"/api/belgeler/{belge_id}/cikarim/alanlar"
+    assert client.patch(f"{yol}/{alanlar['toplam_tutar']['alan_id']}", headers=b,
+                        json={"deger": "-247,50"}).status_code == 400
+    cevap = client.patch(f"{yol}/{alanlar['firma_adi']['alan_id']}", headers=b,
+                         json={"deger": "Ornek Market Gida Ltd. Sti."})
+    assert cevap.status_code == 200, cevap.get_json()
+    gecmis = client.get(f"/api/belgeler/{belge_id}/cikarim/gecmis", headers=b).get_json()["gecmis"]
+    assert gecmis[0]["yeni_deger"] == "Ornek Market Gida Ltd. Sti."
+
+    # Hafta 5: başka kullanıcı bu belgeyi göremez
+    yabanci = {"Authorization": f"Bearer {_yonetici_tokeni(client)}"}
+    assert client.get(f"/api/belgeler/{belge_id}", headers=yabanci).status_code == 404
+
+    # Hafta 11: onay → kilit
+    assert client.post(f"/api/belgeler/{belge_id}/cikarim/onayla", headers=b).get_json()["durum"] == "onaylandi"
+    assert client.patch(f"{yol}/{alanlar['firma_adi']['alan_id']}", headers=b, json={"deger": "X"}).status_code == 409
+    assert client.delete(f"/api/belgeler/{belge_id}", headers=b).status_code == 409
+
+    # Hafta 12: rapor bu onaylı belgeyi doğru sayıyor (7 alanın 1'i düzeltildi -> 6/7)
+    rapor = client.get("/api/rapor/kalite", headers=b).get_json()
+    assert rapor["ozet"]["onaylanan"] == 1
+    assert rapor["ozet"]["alan_dogrulugu"]["n"] == 7
+    assert abs(rapor["ozet"]["alan_dogrulugu"]["oran"] - 6 / 7) < 0.001
+    assert rapor["en_cok_duzeltilen"]["alan_adi"] == "firma_adi"
+    csv = client.get("/api/rapor/kalite.csv", headers=b).get_data(as_text=True)
+    assert "firma_adi" in csv
+
+    # Hafta 5: çıkış → eski token geçersiz
+    assert client.post("/api/auth/cikis", headers=b).status_code == 200
+    assert client.get("/api/rapor/kalite", headers=b).status_code == 401

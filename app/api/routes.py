@@ -23,7 +23,7 @@ from app.services import sistem_servisi
 api_bp = Blueprint("api", __name__)
 
 # Uygulamanın sürüm numarası. Sağlık kontrolünde döndürülür.
-SURUM = "0.13.0"  # Hafta 14: dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı. Git etiketi: v0.13.0
+SURUM = "1.0.0"  # Hafta 15: FİNAL SÜRÜM (final entegrasyon ve savunma). Git etiketi: v1.0.0
 
 # Ana modüller listesi: frontend bunu ana sayfada yol haritası olarak gösterir.
 # durum -> "hazir" (tamamlandı) veya "planli" (ileriki haftalarda)
@@ -40,6 +40,7 @@ MODULLER = [
     {"ad": "Çıkarım kalitesi raporu ve CSV dışa aktarma", "hafta": 12, "durum": "hazir"},
     {"ad": "Test piramidi, sınır durumları, hata ayıklama", "hafta": 13, "durum": "hazir"},
     {"ad": "Dokümantasyon, erişilebilirlik ve dağıtım hazırlığı", "hafta": 14, "durum": "hazir"},
+    {"ad": "Final entegrasyon ve savunma (v1.0.0)", "hafta": 15, "durum": "hazir"},
 ]
 
 

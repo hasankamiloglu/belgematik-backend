@@ -13,6 +13,16 @@ Her sürüm GitHub'da bir **etiketle (tag)** işaretlenir: `git tag -a v0.7.0`.
 
 ---
 
+## [1.0.0] – Hafta 15 · FİNAL SÜRÜM 🏷️ `v1.0.0`
+Final entegrasyon ve savunma hazırlığı. Bilinçli olarak **yeni özellik eklenmedi**; sadece doğrulama, belgeler ve provada bulunan küçük düzeltmeler.
+### Eklendi
+- `test_final_tum_moduller_tek_senaryoda`: bütün modüller tek uçtan uca senaryoda (hazırlık → kayıt → yükleme → çıkarım → negatif tutar reddi → düzeltme → yetki → onay/kilit → rapor → CSV → çıkış). Toplam **253 test**
+- `docs/final-rapor.md`: sayılar, modül durumu, mimari kararların artı/eksileri, yapay zekâ kullanımı, ölçeklendirme, bilinen sınırlamalar, "yeniden yapsam", sürüm geçmişi
+- `docs/demo-senaryosu.md` (süreli demo + prova listesi + yedek plan), `docs/demo/` sentetik demo fişleri, `docs/haftalik/hafta-15.md`
+### Değişti
+- Sürüm 1.0.0; README durum satırı ve belge listesi; teknik doküman ve API belgesi v1.0.0
+- README'deki "Excel / CSV / JSON olarak verir" ifadesi gerçeğe göre düzeltildi (H15-2)
+
 ## [0.13.0] – Hafta 14 · Dokümantasyon, arayüz iyileştirme ve dağıtım hazırlığı 🏷️ `v0.13.0`
 ### Eklendi
 - **Belgeler:** `docs/teknik-dokuman.md` (mimari, modüller, belgenin yolculuğu), `docs/api.md` (bütün uçlar, hata kodları), `docs/dagitim.md` (ortam değişkenleri, Render + Vercel planı, olası sorunlar), `docs/kurulum-kontrolu.md` (temiz ortam denemesi)

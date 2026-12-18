@@ -1,4 +1,4 @@
-# API Belgesi – Belgematik Backend (v0.13.0)
+# API Belgesi – Belgematik Backend (v1.0.0)
 
 Bütün adresler `http://127.0.0.1:5000` (yerel) altındadır. İstek ve cevaplar **JSON**'dır (dosya yükleme ve görsel/CSV indirme hariç).
 
@@ -32,7 +32,7 @@ Bütün adresler `http://127.0.0.1:5000` (yerel) altındadır. İstek ve cevapla
 | Yöntem | Adres | Açıklama |
 |---|---|---|
 | GET | `/api/` | API hakkında bilgi, sürüm, adres listesi |
-| GET | `/api/saglik` | **Sağlık:** süreç ayakta mı? Veritabanına dokunmaz, çok hızlıdır. `{"durum": "calisiyor", "surum": "0.13.0"}` |
+| GET | `/api/saglik` | **Sağlık:** süreç ayakta mı? Veritabanına dokunmaz, çok hızlıdır. `{"durum": "calisiyor", "surum": "1.0.0"}` |
 | GET | `/api/hazir` | **Hazırlık (Hafta 14):** veritabanı bağlı ve bütün migration'lar uygulanmış mı? `200` hazır, `503` değil. Şifre/adres bilgisi döndürmez. |
 | GET | `/api/moduller` | Modüllerin listesi ve durumu (ana sayfadaki yol haritası) |
 
