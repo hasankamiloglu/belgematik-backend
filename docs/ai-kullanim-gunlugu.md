@@ -35,6 +35,7 @@ Yapay zekâ projede **eşli programlama (pair programming) ortağı** olarak kul
 | 11 | Düzeltme arayüzü: veri modeli ve doğrulama örnekleri, refaktör önerileri | Düzeltme/onay servisi, migration 008, onay kuralları, React düzeltme satırı ve onay bölümü, testler. Refaktör: biçimlendirme ortak modüle taşındı; Hafta 4 `deger_duzelt` içindeki doğrulama atlama hatası bulundu | Akışı tarayıcıda denedi (düzelt → onayla → kilit → onayı kaldır); geçersiz VKN girerek doğrulamayı test etti | Durum makinesi, denetim izi (audit log), satır kilidi (FOR UPDATE), iş kuralları |
 | 12 | Rapor: metrik önerileri, özet metni ve görselleştirme seçenekleri | Toplulaştırma sorguları, metrik/uyarı hesapları, CSV, rapor sayfası ve SVG grafikler, örnek veri komutu, testler | Metrik tanımlarını (doğruluk = onaylı kayıtta düzeltilmeyen alan oranı) inceleyip örnek veride elle hesaplayarak doğruladı; CSV'yi Excel'de açtı | Toplulaştırma, DISTINCT ON, güven kalibrasyonu, yanıltıcı grafik |
 | 13 | Test senaryosu ve sınır durumu önerileri | Sınır durumu testleri, piramit işaretleri, test raporu; tuhaf girdiler denenerek 4 hata bulundu, 3'ü düzeltildi | **H13-1 hatasını kendisi ayıkladı:** yeniden üretti, katmanları daralttı, önce kırmızı testi yazdı, `bicim.py`'yi düzeltti, bütün testleri çalıştırdı; kapsamı kendi bilgisayarında ölçtü (%93) | Test piramidi, edge case, regresyon, kapsam |
+| 14 | README ve teknik doküman taslağı, erişilebilirlik kontrol listesi, dağıtım için gerekli ortam değişkenleri | Teknik doküman, API belgesi, dağıtım belgesi, canlı ortam kontrolleri, `ortam-kontrol` komutu, `/api/hazir`, Dockerfile; frontend'de ortak Pencere (Esc, odak), klavyeyle yükleme, sayfa başlıkları, Türkçe bağlantı hatası | Ekranları klavyeyle (Tab, Enter, Esc) kendisi denedi | Ortam değişkeni, 12-faktör uygulama, sağlık/hazırlık kontrolü, erişilebilirlik (a11y) |
 
 ## Yapay zekâ çıktısının doğrulanması
 
@@ -52,6 +53,9 @@ Yapay zekânın yazdığı kod **olduğu gibi kabul edilmedi**. Her hafta:
 | 6 | Windows'ta açık dosya silinemediği için test düştü | Öğrencinin `pytest` çıktısı |
 | 7 | PostgreSQL'in RESTRICT hata kodu yanlış yakalandı | Öğrencinin `pytest` çıktısı |
 | 7 | Türkçe OCR modeliyle "%20" → "420" okuma hatası öngörülmedi | Öğrencinin `pytest` çıktısı |
+| 13 | `bicim.py` için gösterilen kısaltılmış örnek (`re.search(...)`) kodun kendisi sanılıp yapıştırıldı | Öğrencinin ekran görüntüsü; açıklama netleştirildi |
+| 14 | API belgesinin ilk taslağında 3 hata kodu yanlıştı (kredi bitince 429 yazılmıştı, gerçekte 402) | Belge koddaki hata satırlarıyla tek tek karşılaştırıldı |
+| 14 | Ortak pencere bileşeninin ilk hali her çizimde odağı kendine çekecekti (yazılan kutudan odak kaçardı) | Kod incelemesi; `useRef` ile düzeltildi |
 
 ## Hafta 10: Uygulamanın İÇİNDEKİ yapay zekâ (istem ve çıktı kaydı)
 

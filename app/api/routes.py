@@ -7,6 +7,7 @@ Tüm adreslerin başında /api vardır (bkz. app/__init__.py -> url_prefix).
     GET /api/          -> API hakkında kısa bilgi
     GET /api/saglik    -> Sağlık kontrolü (sunucu ayakta mı?)
     GET /api/moduller  -> Modüllerin geliştirme durumu (frontend ana sayfası kullanır)
+    GET /api/hazir     -> Hazırlık kontrolü: veritabanı bağlı ve şema güncel mi? (Hafta 14)
 
 Kimlik doğrulama uçları ayrı dosyadadır: app/api/kimlik.py (Hafta 5)
 Belge yükleme uçları ayrı dosyadadır:     app/api/belgeler.py (Hafta 6)
@@ -16,11 +17,13 @@ Belge yükleme uçları ayrı dosyadadır:     app/api/belgeler.py (Hafta 6)
 
 from flask import Blueprint, jsonify
 
+from app.services import sistem_servisi
+
 # Blueprint("api", __name__) -> "api" adında bir URL grubu oluşturur.
 api_bp = Blueprint("api", __name__)
 
 # Uygulamanın sürüm numarası. Sağlık kontrolünde döndürülür.
-SURUM = "0.12.0"  # Hafta 13: test ve hata ayıklama. Git etiketi: v0.12.0
+SURUM = "0.13.0"  # Hafta 14: dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı. Git etiketi: v0.13.0
 
 # Ana modüller listesi: frontend bunu ana sayfada yol haritası olarak gösterir.
 # durum -> "hazir" (tamamlandı) veya "planli" (ileriki haftalarda)
@@ -36,6 +39,7 @@ MODULLER = [
     {"ad": "Düzeltme arayüzü ve onay akışı", "hafta": 11, "durum": "hazir"},
     {"ad": "Çıkarım kalitesi raporu ve CSV dışa aktarma", "hafta": 12, "durum": "hazir"},
     {"ad": "Test piramidi, sınır durumları, hata ayıklama", "hafta": 13, "durum": "hazir"},
+    {"ad": "Dokümantasyon, erişilebilirlik ve dağıtım hazırlığı", "hafta": 14, "durum": "hazir"},
 ]
 
 
@@ -45,7 +49,8 @@ def bilgi():
     return jsonify({
         "uygulama": "Belgematik API",
         "surum": SURUM,
-        "adresler": ["/api/saglik", "/api/moduller", "/api/auth/kayit", "/api/auth/giris",
+        "belgeler": "docs/api.md (bütün uçlar)",
+        "adresler": ["/api/saglik", "/api/hazir", "/api/moduller", "/api/auth/kayit", "/api/auth/giris",
                      "/api/auth/ben", "/api/auth/cikis", "/api/yonetici/kullanicilar",
                      "/api/yonetici/api-cagrilari",
                      "/api/belgeler/<id>/cikarim/alanlar/<alan_id>", "/api/belgeler/<id>/cikarim/onayla",
@@ -74,3 +79,18 @@ def moduller():
                  "Content-Type: application/json" başlığıyla gönderir.
     """
     return jsonify(MODULLER)
+
+
+@api_bp.route("/hazir")
+def hazir():
+    """
+    Hafta 14 - HAZIRLIK KONTROLÜ (readiness).
+    /api/saglik sadece "süreç ayakta mı?" der ve veritabanına dokunmaz (hızlı).
+    /api/hazir ise "istek karşılamaya hazır mı?" der: veritabanına bağlanır ve bütün
+    migration'ların uygulandığını kontrol eder. Dağıtımdan sonra ilk bakılacak adres budur.
+        200 = hazır     503 = hazır değil (Service Unavailable)
+    Şifre veya bağlantı adresi gibi bilgiler cevapta yer ALMAZ.
+    """
+    kontroller = sistem_servisi.veritabani_kontrolu()
+    hazir_mi = all(k["durum"] == "tamam" for k in kontroller)
+    return jsonify({"hazir": hazir_mi, "surum": SURUM, "kontroller": kontroller}), (200 if hazir_mi else 503)

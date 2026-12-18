@@ -1,0 +1,14 @@
+# .dockerignore -> Docker kutusuna KOPYALANMAYACAK dosyalar (Hafta 14)
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+uploads/*
+.git/
+.github/
+docs/
+tests/

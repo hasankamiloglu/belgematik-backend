@@ -11,11 +11,13 @@ Kullanım (sanal ortam aktifken, backend klasöründe):
     python manage.py ocr-api-kontrol -> Harici OCR API (OCR.space) anahtarı çalışıyor mu? (Hafta 9)
     python manage.py ai-kontrol      -> Yapay zekâ (Gemini) örnek fişten alan çıkarabiliyor mu? (Hafta 10)
     python manage.py ornek-rapor     -> Rapor için SENTETİK fişler üretir, işler, düzeltir, onaylar (Hafta 12)
+    python manage.py ortam-kontrol   -> Kurulum hazır mı? .env, veritabanı, şema, Tesseract, anahtarlar (Hafta 14)
 
 Yönetici yetkisi web sitesinden VERİLEMEZ; sadece sunucuya erişimi olan kişi
 bu komutla verebilir. Böylece kimse kendini yönetici yapamaz.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -408,6 +410,33 @@ def komut_ornek_rapor(adet="14"):
     print("  Raporu görmek için: muhasebeci@ornek.test ile girip 'Rapor' sayfasını açın.")
 
 
+def komut_ortam_kontrol():
+    """
+    Hafta 14: Temiz bir kurulumdan sonra (veya canlı sunucuda) her şeyin hazır olup
+    olmadığını tek komutla listeler. Şifre/anahtar değerleri ekrana YAZILMAZ.
+    Hata varsa çıkış kodu 1 olur (otomatik kontrollerde kullanılabilir).
+    """
+    from app import create_app
+    from app.services.sistem_servisi import ortam_raporu
+
+    if not (KOK / ".env").exists():
+        print("  ⚠ .env dosyası yok. Oluşturmak için:  copy .env.example .env")
+    try:
+        uygulama = create_app()
+    except RuntimeError as hata:
+        print(f"  ✘ Uygulama başlatılamadı:\n{hata}")
+        sys.exit(1)
+    print(f"Ortam: {os.getenv('FLASK_ENV', 'development')}\n")
+    isaret = {"tamam": "✔", "uyari": "⚠", "hata": "✘"}
+    sonuclar = ortam_raporu(uygulama.config)
+    for k in sonuclar:
+        print(f"  {isaret[k['durum']]} {k['ad']}: {k['mesaj']}")
+    hata_sayisi = sum(k["durum"] == "hata" for k in sonuclar)
+    print(f"\nSonuç: {'HAZIR ✔' if hata_sayisi == 0 else f'{hata_sayisi} sorun var ✘'}")
+    if hata_sayisi:
+        sys.exit(1)
+
+
 KOMUTLAR = {
     "migrate": komut_migrate,
     "seed": komut_seed,
@@ -418,6 +447,7 @@ KOMUTLAR = {
     "ocr-api-kontrol": komut_ocr_api_kontrol,
     "ai-kontrol": komut_ai_kontrol,
     "ornek-rapor": komut_ornek_rapor,  # isteğe bağlı fiş sayısı: python manage.py ornek-rapor 20
+    "ortam-kontrol": komut_ortam_kontrol,
 }
 
 if __name__ == "__main__":

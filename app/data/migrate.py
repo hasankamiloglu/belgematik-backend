@@ -43,6 +43,16 @@ def uygulananlar(conn):
     return {satir["surum"] for satir in satirlar}
 
 
+def bekleyenler(conn, klasor=MIGRATION_KLASORU):
+    """
+    Hafta 14: Henüz uygulanMAMIŞ migration dosyalarının adlarını (sıralı liste) döndürür.
+    Boş liste = veritabanı şeması kodla aynı. Dağıtımdan sonra "migrate unutuldu mu?"
+    sorusunu cevaplar (python manage.py ortam-kontrol ve /api/hazir).
+    """
+    yapilmis = uygulananlar(conn)
+    return sorted(d.name for d in Path(klasor).glob("*.sql") if d.name not in yapilmis)
+
+
 def migrate(conn, klasor=MIGRATION_KLASORU):
     """
     Henüz uygulanmamış migration dosyalarını SIRAYLA çalıştırır.

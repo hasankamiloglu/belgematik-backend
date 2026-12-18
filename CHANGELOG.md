@@ -13,6 +13,21 @@ Her sürüm GitHub'da bir **etiketle (tag)** işaretlenir: `git tag -a v0.7.0`.
 
 ---
 
+## [0.13.0] – Hafta 14 · Dokümantasyon, arayüz iyileştirme ve dağıtım hazırlığı 🏷️ `v0.13.0`
+### Eklendi
+- **Belgeler:** `docs/teknik-dokuman.md` (mimari, modüller, belgenin yolculuğu), `docs/api.md` (bütün uçlar, hata kodları), `docs/dagitim.md` (ortam değişkenleri, Render + Vercel planı, olası sorunlar), `docs/kurulum-kontrolu.md` (temiz ortam denemesi)
+- `python manage.py ortam-kontrol`: .env, veritabanı, migration, Tesseract, anahtarlar, yükleme klasörü → ✔ / ⚠ / ✘
+- `GET /api/hazir`: veritabanı bağlı ve şema güncel mi? (200 / 503; şifre bilgisi döndürmez)
+- Canlı ortam kontrolleri (`config.canli_ayar_sorunlari`): zayıf/örnek `SECRET_KEY`, eksik `DATABASE_URL`, açık `DEBUG` → uygulama başlamaz; CORS uyarıları
+- `wsgi.py` + `gunicorn` (canlı sunucu), `Dockerfile` (Python + Tesseract + Türkçe dil paketi), `.dockerignore`
+- `YUKLEME_KLASORU` ortam değişkeni; `tests/test_dagitim.py` (20 test). Toplam **252 test**
+### Değişti
+- README yeniden yazıldı: belge listesi, API özeti, `SECRET_KEY` üretme adımı, komutlar, sık sorunlar
+- Yanlış yazılmış `FLASK_ENV` (ör. `prod`) artık hata verir; `CORS_ORIGINS` sondaki `/` ve boşlukları yok sayar
+### Düzeltildi
+- **H14-1** `.env.example`'daki örnek `SECRET_KEY` değiştirilmeden kullanılabiliyordu (temiz kurulum denemesinde bulundu)
+- **H14-2…4** README'ler eskimişti (test sayısı, eksik uçlar, sürüm)
+
 ## [0.12.0] – Hafta 13 · Test ve hata ayıklama 🏷️ `v0.12.0`
 ### Eklendi
 - `tests/test_sinir_durumlari.py`: para/tarih/VKN/KDV sınırları, kilitlenme sınırı, süresi dolmuş token, büyük id

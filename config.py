@@ -19,6 +19,10 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 # Geliştirme için yedek anahtar. Canlıda kullanılırsa uygulama başlamaz (app/__init__.py).
 VARSAYILAN_GIZLI_ANAHTAR = "gelistirme-icin-gecici-anahtar-canlida-degistirin"
+# .env.example'daki yer tutucu metin. Hafta 14'teki temiz kurulum denemesinde fark edildi:
+# .env.example kopyalanıp SECRET_KEY değiştirilmeden bırakılırsa bu metin "anahtar" olarak
+# kullanılıyordu (36 karakter olduğu için uzunluk kontrolünden de geçiyordu).
+ORNEK_GIZLI_ANAHTAR = "buraya-uzun-rastgele-bir-metin-yazin"
 
 
 class Config:
@@ -42,7 +46,9 @@ class Config:
     DATABASE_URL = os.getenv("DATABASE_URL", "")
 
     # Yüklenen belge fotoğraflarının kaydedileceği klasör.
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
+    # Hafta 14: canlı sunucuda kalıcı disk farklı bir yerde olabilir (ör. Render: /var/data),
+    # bu yüzden .env içindeki YUKLEME_KLASORU ile değiştirilebilir.
+    UPLOAD_FOLDER = os.getenv("YUKLEME_KLASORU") or os.path.join(BASE_DIR, "uploads")
 
     # MAX_CONTENT_LENGTH -> tek seferde yüklenebilecek en büyük dosya boyutu.
     # 10 * 1024 * 1024 = 10 MB. Daha büyük dosyada Flask otomatik 413 hatası verir.
@@ -54,11 +60,13 @@ class Config:
     # CORS_ORIGINS -> Backend'e istek atmasına izin verilen frontend adresleri.
     # React geliştirme sunucusu varsayılan olarak 5173 portunda çalışır.
     # .env içinde virgülle ayırarak değiştirilebilir (canlıda frontend'in adresi yazılır).
+    # Hafta 14: sondaki "/" silinir ("https://site.app/" yazılsa da eşleşsin), boşlar atlanır.
     CORS_ORIGINS = [
-        adres.strip()
+        adres.strip().rstrip("/")
         for adres in os.getenv(
             "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
         ).split(",")
+        if adres.strip()
     ]
 
     DEBUG = False
@@ -81,6 +89,37 @@ class ProductionConfig(Config):
     """Canlı (production) sunucuda kullanılan ayarlar."""
 
     DEBUG = False
+
+
+def canli_ayar_sorunlari(ayar):
+    """
+    Hafta 14 - DAĞITIM HAZIRLIĞI: canlı (production) ortamda uygulama başlamadan önce
+    ayarları kontrol eder. Yanlış ayarla açılan bir sunucu sessizce güvensiz çalışmasın,
+    hemen ve anlaşılır bir hatayla dursun.
+
+    Parametre: ayar -> sözlük gibi okunabilen ayarlar (app.config)
+    Döndürür: (hatalar, uyarilar)
+        hatalar  -> varsa uygulama BAŞLAMAZ
+        uyarilar -> uygulama başlar ama günlüğe (log) yazılır
+    """
+    hatalar, uyarilar = [], []
+    anahtar = ayar.get("SECRET_KEY") or ""
+    if anahtar in (VARSAYILAN_GIZLI_ANAHTAR, ORNEK_GIZLI_ANAHTAR):
+        hatalar.append("SECRET_KEY varsayılan/örnek değerde. .env içine güçlü bir anahtar yazın.")
+    elif len(anahtar) < 32:
+        hatalar.append("SECRET_KEY en az 32 karakter olmalı "
+                       '(üretmek için: python -c "import secrets; print(secrets.token_hex(32))").')
+    if not ayar.get("DATABASE_URL"):
+        hatalar.append("DATABASE_URL tanımlı değil.")
+    if ayar.get("DEBUG"):
+        hatalar.append("Canlı ortamda DEBUG açık olamaz (hata sayfası kodu ve ayarları gösterir).")
+
+    kokenler = ayar.get("CORS_ORIGINS") or []
+    if not kokenler or all("localhost" in k or "127.0.0.1" in k for k in kokenler):
+        uyarilar.append("CORS_ORIGINS sadece yerel adresler içeriyor; canlı frontend adresini ekleyin.")
+    if any(k.startswith("http://") and "localhost" not in k and "127.0.0.1" not in k for k in kokenler):
+        uyarilar.append("CORS_ORIGINS içinde https olmayan bir adres var.")
+    return hatalar, uyarilar
 
 
 # Ortam adı -> ayar sınıfı eşlemesi.

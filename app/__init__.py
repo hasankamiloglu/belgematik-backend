@@ -18,7 +18,7 @@ import os
 
 from flask import Flask, request
 
-from config import VARSAYILAN_GIZLI_ANAHTAR, config_by_name
+from config import canli_ayar_sorunlari, config_by_name
 
 
 def create_app(config_name=None):
@@ -34,16 +34,26 @@ def create_app(config_name=None):
     """
     if config_name is None:
         config_name = os.getenv("FLASK_ENV", "development")
+    # Hafta 14: yanlış yazılmış ortam adı (ör. "prod") sessizce geliştirme moduna düşmesin
+    if config_name not in config_by_name:
+        raise RuntimeError(f"FLASK_ENV geçersiz: {config_name!r}. "
+                           f"Seçenekler: {', '.join(config_by_name)}")
 
     app = Flask(__name__)
 
     # Seçilen ortamın ayarlarını uygulamaya yükle.
     app.config.from_object(config_by_name[config_name])
 
-    # GÜVENLİK: Canlıda SECRET_KEY varsayılan değerde kalırsa herkes sahte token
-    # imzalayabilir. Bu yüzden canlı ortamda varsayılan anahtarla BAŞLAMAYI REDDET.
-    if config_name == "production" and app.config["SECRET_KEY"] == VARSAYILAN_GIZLI_ANAHTAR:
-        raise RuntimeError("Canlı ortamda .env içine güçlü bir SECRET_KEY yazılmalı!")
+    # GÜVENLİK + DAĞITIM HAZIRLIĞI (Hafta 5, Hafta 14'te genişletildi):
+    # Canlıda SECRET_KEY varsayılan/kısa kalırsa herkes sahte token imzalayabilir;
+    # DATABASE_URL yoksa ilk istekte çöker. Bu yüzden canlı ortamda ayarlar eksikse
+    # uygulama BAŞLAMAYI REDDEDER ve neyin eksik olduğunu tek tek yazar.
+    if config_name == "production":
+        hatalar, uyarilar = canli_ayar_sorunlari(app.config)
+        for uyari in uyarilar:
+            app.logger.warning("Ayar uyarısı: %s", uyari)
+        if hatalar:
+            raise RuntimeError("Canlı ortam ayarları eksik:\n  - " + "\n  - ".join(hatalar))
 
     # uploads klasörü yoksa oluştur (exist_ok=True -> varsa hata verme).
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
